@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 export interface BottomSheetProps {
   opened: boolean;
   onClose: () => void;
-  title?: ReactNode;
+  title: ReactNode;
   children: ReactNode;
 }
 
@@ -33,6 +33,9 @@ export function BottomSheet({
         styles={{
           body: {
             maxHeight: theme.other.sheetMaxHeight,
+          },
+          content: {
+            borderRadius: "var(--smash-sheet-radius)",
           },
           close: {
             minHeight: `${theme.other.touchTarget}px`,

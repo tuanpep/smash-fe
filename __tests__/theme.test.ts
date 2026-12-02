@@ -1,3 +1,4 @@
+import type { MantineTheme } from "@mantine/core";
 import { expect, test } from "vitest";
 import {
   levelBadge,
@@ -5,28 +6,58 @@ import {
   semanticText,
 } from "@/modules/ui/theme/smash-tokens";
 import { arcoTheme } from "@/modules/ui/theme/arco-theme";
+import {
+  ARCO_ACTIVE_SHADE,
+  ARCO_HOVER_SHADE,
+  arcoLightColors,
+} from "@/modules/ui/theme/arco-palette";
+
+function relativeLuminance(hex: string) {
+  const channels = hex
+    .replace("#", "")
+    .match(/.{2}/g)!
+    .map((part) => {
+      const value = Number.parseInt(part, 16) / 255;
+      return value <= 0.03928
+        ? value / 12.92
+        : ((value + 0.055) / 1.055) ** 2.4;
+    });
+  return 0.2126 * channels[0]! + 0.7152 * channels[1]! + 0.0722 * channels[2]!;
+}
+
+function contrastRatio(foreground: string, background: string) {
+  const lighter = Math.max(
+    relativeLuminance(foreground),
+    relativeLuminance(background),
+  );
+  const darker = Math.min(
+    relativeLuminance(foreground),
+    relativeLuminance(background),
+  );
+  return (lighter + 0.05) / (darker + 0.05);
+}
 
 test("levelBadge tokens match design spec", () => {
   expect(levelBadge).toEqual({
-    newbie: { color: "gray", bg: "#f7f8fa", fg: "#4e5969", border: "#c9cdd4" },
-    y: { color: "cyan", bg: "#e8fffb", fg: "#03616c", border: "#89e9e0" },
-    tby: { color: "green", bg: "#e8ffea", fg: "#008026", border: "#7be188" },
-    tbMinus: { color: "lime", bg: "#fcffe8", fg: "#437004", border: "#c9e968" },
-    tb: { color: "gold", bg: "#fffce8", fg: "#774b04", border: "#fadc6d" },
+    newbie: { color: "gray", bg: "#f7f8fa", fg: "#2e3338", border: "#c9cdd4" },
+    y: { color: "cyan", bg: "#e8fffb", fg: "#014850", border: "#89e9e0" },
+    tby: { color: "green", bg: "#e8ffea", fg: "#005a1a", border: "#7be188" },
+    tbMinus: { color: "lime", bg: "#fcffe8", fg: "#2d4902", border: "#c9e968" },
+    tb: { color: "gold", bg: "#fffce8", fg: "#5a3802", border: "#fadc6d" },
     tbPlus: {
       color: "orange",
       bg: "#fff7e8",
-      fg: "#a64500",
+      fg: "#803200",
       border: "#ffb65d",
     },
-    k: { color: "orangered", bg: "#fff3e8", fg: "#a23511", border: "#faac7b" },
+    k: { color: "orangered", bg: "#fff3e8", fg: "#7a240c", border: "#faac7b" },
     kPlus: {
       color: "magenta",
       bg: "#ffe8f1",
-      fg: "#a11069",
+      fg: "#7a0a4e",
       border: "#fb9dc7",
     },
-    pro: { color: "purple", bg: "#f5e8ff", fg: "#722ed1", border: "#c396ed" },
+    pro: { color: "purple", bg: "#f5e8ff", fg: "#5522a0", border: "#c396ed" },
   });
 });
 
@@ -94,4 +125,68 @@ test("theme.other includes all required tokens", () => {
   expect(arcoTheme.other?.defaultNamePrefix).toBe("Player");
   expect(arcoTheme.other?.defaultNameSuffixLength).toBe(4);
   expect(arcoTheme.other?.sheetMaxHeight).toBe("92dvh");
+});
+
+test("smashCssVariablesResolver includes smash-specific tokens", async () => {
+  const { smashCssVariablesResolver } =
+    await import("@/modules/ui/theme/arco-theme");
+  const resolved = smashCssVariablesResolver(arcoTheme as MantineTheme);
+
+  expect(resolved.variables).toBeDefined();
+  expect(resolved.variables["--smash-control-height-touch"]).toBe("48px");
+  expect(resolved.variables["--smash-touch-target"]).toBe("44px");
+  expect(resolved.variables["--smash-radius-control"]).toBe("4px");
+  expect(resolved.variables["--smash-radius-card"]).toBe("8px");
+  expect(resolved.variables["--smash-sheet-radius"]).toBe("8px 8px 0 0");
+  expect(resolved.variables["--smash-input-font-size-touch"]).toBe("16px");
+
+  expect(resolved.light).toBeDefined();
+  expect(resolved.light["--smash-input-border"]).toBe(
+    "var(--mantine-color-gray-5)",
+  );
+  expect(resolved.light["--smash-primary-hover"]).toBe(
+    `var(--mantine-color-arcoblue-${ARCO_HOVER_SHADE})`,
+  );
+  expect(resolved.light["--smash-primary-active"]).toBe(
+    `var(--mantine-color-arcoblue-${ARCO_ACTIVE_SHADE})`,
+  );
+  expect(resolved.light["--smash-focus-ring"]).toBe(
+    "2px solid var(--mantine-color-arcoblue-5)",
+  );
+  expect(resolved.light["--smash-level-newbie-bg"]).toBe(levelBadge.newbie.bg);
+  expect(resolved.light["--smash-level-newbie-fg"]).toBe(levelBadge.newbie.fg);
+  expect(resolved.light["--smash-level-newbie-bd"]).toBe(
+    levelBadge.newbie.border,
+  );
+});
+
+test("primary hover and active shades differ and meet WCAG AA contrast on white", () => {
+  expect(ARCO_HOVER_SHADE).not.toBe(ARCO_ACTIVE_SHADE);
+
+  const hover = arcoLightColors.arcoblue[ARCO_HOVER_SHADE];
+  const active = arcoLightColors.arcoblue[ARCO_ACTIVE_SHADE];
+
+  expect(hover).not.toBe(active);
+  expect(contrastRatio("#ffffff", hover)).toBeGreaterThanOrEqual(4.5);
+  expect(contrastRatio("#ffffff", active)).toBeGreaterThanOrEqual(4.5);
+});
+
+test("Arco color palette includes all required colors", () => {
+  expect(arcoLightColors.arcoblue).toBeDefined();
+  expect(arcoLightColors.red).toBeDefined();
+  expect(arcoLightColors.orange).toBeDefined();
+  expect(arcoLightColors.gold).toBeDefined();
+  expect(arcoLightColors.lime).toBeDefined();
+  expect(arcoLightColors.green).toBeDefined();
+  expect(arcoLightColors.cyan).toBeDefined();
+  expect(arcoLightColors.blue).toBeDefined();
+  expect(arcoLightColors.purple).toBeDefined();
+  expect(arcoLightColors.magenta).toBeDefined();
+  expect(arcoLightColors.gray).toBeDefined();
+});
+
+test("Arco theme applies correct component defaults", () => {
+  expect(arcoTheme.components?.Button?.defaultProps?.size).toBe("md");
+  expect(arcoTheme.components?.Input?.defaultProps?.size).toBe("md");
+  expect(arcoTheme.components?.Checkbox?.defaultProps?.radius).toBe("xs");
 });

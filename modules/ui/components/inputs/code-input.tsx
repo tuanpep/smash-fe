@@ -1,17 +1,28 @@
 "use client";
 
 import { Button, Group, PinInput, Stack, Text } from "@mantine/core";
+import { IconAlertCircle } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 import classes from "./code-input.module.css";
+
+const OTP_LENGTH = 6;
 
 export interface CodeInputProps {
   value: string;
   onChange: (value: string) => void;
   error?: string;
   onResend?: () => void;
-  resendLabel?: string;
-  resendingLabel?: string;
-  ariaLabel?: string;
+  resendLabel: string;
+  resendingLabel: string;
+  /** Template for per-cell aria-label. Use `{n}` and `{total}` placeholders. */
+  digitLabelTemplate: string;
+  resendCooldownSeconds?: number;
+}
+
+function formatDigitLabel(template: string, n: number, total: number) {
+  return template
+    .replaceAll("{n}", String(n))
+    .replaceAll("{total}", String(total));
 }
 
 export function CodeInput({
@@ -19,11 +30,12 @@ export function CodeInput({
   onChange,
   error,
   onResend,
-  resendLabel = "Resend code",
-  resendingLabel = "Code sent",
-  ariaLabel = "Verification code digit",
+  resendLabel,
+  resendingLabel,
+  digitLabelTemplate,
+  resendCooldownSeconds = 0,
 }: CodeInputProps) {
-  const [cooldown, setCooldown] = useState(0);
+  const [cooldown, setCooldown] = useState(resendCooldownSeconds);
 
   useEffect(() => {
     if (cooldown > 0) {
@@ -35,7 +47,7 @@ export function CodeInput({
   const handleResend = () => {
     if (onResend && cooldown === 0) {
       onResend();
-      setCooldown(60);
+      setCooldown(resendCooldownSeconds);
     }
   };
 
@@ -44,18 +56,35 @@ export function CodeInput({
       <PinInput
         value={value}
         onChange={onChange}
-        length={6}
+        length={OTP_LENGTH}
+        gap="xs"
         oneTimeCode
         type="number"
         inputMode="numeric"
         error={!!error}
-        aria-label={ariaLabel}
         className={classes["pin-input"]}
+        data-testid="code-input-pins"
+        vars={() => ({
+          root: { "--pin-input-size": "52px" },
+        })}
+        getInputProps={(index) => ({
+          "aria-label": formatDigitLabel(
+            digitLabelTemplate,
+            index + 1,
+            OTP_LENGTH,
+          ),
+        })}
       />
       {error && (
-        <Text c="error" size="sm">
-          {error}
-        </Text>
+        <Group gap="xs" role="alert">
+          <IconAlertCircle
+            size={16}
+            style={{ color: "var(--mantine-color-error)" }}
+          />
+          <Text size="sm" style={{ color: "var(--mantine-color-error)" }}>
+            {error}
+          </Text>
+        </Group>
       )}
       {onResend && (
         <Group justify="center">
@@ -64,9 +93,10 @@ export function CodeInput({
             onClick={handleResend}
             disabled={cooldown > 0}
             className={classes.button}
+            data-testid="code-input-resend"
           >
             {cooldown > 0 ? (
-              <span role="timer" aria-live="polite">
+              <span role="timer" aria-live="off">
                 {resendingLabel} ({cooldown}s)
               </span>
             ) : (
