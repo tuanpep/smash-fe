@@ -14,7 +14,7 @@ test("renders with title and progress", () => {
       title="Complete profile"
       ariaLabel="Progress"
       dismissAriaLabel="Close"
-    />
+    />,
   );
   expect(screen.getByText("Complete profile")).toBeInTheDocument();
   const progressbar = screen.getByRole("progressbar");
@@ -29,7 +29,7 @@ test("renders optional description", () => {
       description="Add more info"
       ariaLabel="Progress"
       dismissAriaLabel="Close"
-    />
+    />,
   );
   expect(screen.getByText("Add more info")).toBeInTheDocument();
 });
@@ -43,7 +43,7 @@ test("shows dismiss button when onDismiss provided", () => {
       ariaLabel="Progress"
       onDismiss={handleDismiss}
       dismissAriaLabel="Dismiss card"
-    />
+    />,
   );
   const button = screen.getByRole("button", { name: "Dismiss card" });
   expect(button).toBeInTheDocument();
@@ -59,7 +59,7 @@ test("dismiss button meets touch target size", () => {
       ariaLabel="Progress"
       onDismiss={() => {}}
       dismissAriaLabel="Close"
-    />
+    />,
   );
   const button = screen.getByRole("button");
   const style = window.getComputedStyle(button);
@@ -74,10 +74,13 @@ test("progressbar has correct accessibility attributes", () => {
       title="Profile"
       ariaLabel="Profile completion status"
       dismissAriaLabel="Close"
-    />
+    />,
   );
   const progressbar = screen.getByRole("progressbar");
-  expect(progressbar).toHaveAttribute("aria-label", "Profile completion status");
+  expect(progressbar).toHaveAttribute(
+    "aria-label",
+    "Profile completion status",
+  );
   expect(progressbar).toHaveAttribute("aria-valuemin", "0");
   expect(progressbar).toHaveAttribute("aria-valuemax", "100");
 });

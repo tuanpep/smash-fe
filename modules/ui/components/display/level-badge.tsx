@@ -9,7 +9,11 @@ export interface LevelBadgeProps {
   "data-testid"?: string;
 }
 
-export function LevelBadge({ level, label, "data-testid": dataTestId }: LevelBadgeProps) {
+export function LevelBadge({
+  level,
+  label,
+  "data-testid": dataTestId,
+}: LevelBadgeProps) {
   return (
     <Badge
       variant="light"

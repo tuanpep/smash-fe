@@ -50,7 +50,10 @@ export function HumanCheck({
       {widget}
       {error && (
         <Group gap="xs" role="alert">
-          <IconAlertCircle size={16} style={{ color: "var(--mantine-color-error)" }} />
+          <IconAlertCircle
+            size={16}
+            style={{ color: "var(--mantine-color-error)" }}
+          />
           <Text size="sm" style={{ color: "var(--mantine-color-error)" }}>
             {error}
           </Text>

@@ -59,9 +59,7 @@ test("HumanCheck idle state meets accessibility requirements", async ({
 }) => {
   await page.goto("/dev/ui");
 
-  const humanCheck = page.locator(
-    'text="Human verification widget"',
-  ).first();
+  const humanCheck = page.locator('text="Human verification widget"').first();
   const count = await humanCheck.count();
 
   expect(count).toBeGreaterThan(0);

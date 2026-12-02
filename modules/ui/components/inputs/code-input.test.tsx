@@ -16,7 +16,7 @@ test("renders with correct aria-label", () => {
       ariaLabel="Verification code"
       resendLabel="Resend"
       resendingLabel="Sent"
-    />
+    />,
   );
   const input = screen.getByLabelText("Verification code");
   expect(input).toBeInTheDocument();
@@ -31,7 +31,7 @@ test("calls onChange when value changes", () => {
       ariaLabel="Code"
       resendLabel="Resend"
       resendingLabel="Sent"
-    />
+    />,
   );
   const input = screen.getByLabelText("Code");
   fireEvent.change(input, { target: { value: "123456" } });
@@ -47,7 +47,7 @@ test("displays error message with alert role", () => {
       ariaLabel="Code"
       resendLabel="Resend"
       resendingLabel="Sent"
-    />
+    />,
   );
   const alert = screen.getByRole("alert");
   expect(alert).toBeInTheDocument();
@@ -63,9 +63,11 @@ test("shows resend button when onResend is provided", () => {
       ariaLabel="Code"
       resendLabel="Resend code"
       resendingLabel="Code sent"
-    />
+    />,
   );
-  expect(screen.getByRole("button", { name: "Resend code" })).toBeInTheDocument();
+  expect(
+    screen.getByRole("button", { name: "Resend code" }),
+  ).toBeInTheDocument();
 });
 
 test("disables resend button during cooldown", () => {
@@ -78,7 +80,7 @@ test("disables resend button during cooldown", () => {
       resendLabel="Resend"
       resendingLabel="Sent"
       resendCooldownSeconds={60}
-    />
+    />,
   );
   const button = screen.getByRole("button");
   expect(button).toBeDisabled();
@@ -94,7 +96,7 @@ test("timer has aria-live=off", () => {
       resendLabel="Resend"
       resendingLabel="Sent"
       resendCooldownSeconds={30}
-    />
+    />,
   );
   const timer = screen.getByRole("timer");
   expect(timer).toHaveAttribute("aria-live", "off");

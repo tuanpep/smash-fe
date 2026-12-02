@@ -44,14 +44,30 @@ export default function DevUIPage() {
         <Stack gap="sm">
           <Title order={3}>Level Badges</Title>
           <Stack gap="xs">
-            <LevelBadge level="newbie" label="Newbie" data-testid="level-badge-newbie" />
+            <LevelBadge
+              level="newbie"
+              label="Newbie"
+              data-testid="level-badge-newbie"
+            />
             <LevelBadge level="y" label="Y" data-testid="level-badge-y" />
             <LevelBadge level="tby" label="TBY" data-testid="level-badge-tby" />
-            <LevelBadge level="tbMinus" label="TB-" data-testid="level-badge-tbMinus" />
+            <LevelBadge
+              level="tbMinus"
+              label="TB-"
+              data-testid="level-badge-tbMinus"
+            />
             <LevelBadge level="tb" label="TB" data-testid="level-badge-tb" />
-            <LevelBadge level="tbPlus" label="TB+" data-testid="level-badge-tbPlus" />
+            <LevelBadge
+              level="tbPlus"
+              label="TB+"
+              data-testid="level-badge-tbPlus"
+            />
             <LevelBadge level="k" label="K" data-testid="level-badge-k" />
-            <LevelBadge level="kPlus" label="K+" data-testid="level-badge-kPlus" />
+            <LevelBadge
+              level="kPlus"
+              label="K+"
+              data-testid="level-badge-kPlus"
+            />
             <LevelBadge level="pro" label="Pro" data-testid="level-badge-pro" />
           </Stack>
         </Stack>

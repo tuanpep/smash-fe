@@ -11,7 +11,7 @@ test("renders with title", () => {
   render(
     <BottomSheet opened={true} onClose={() => {}} title="Sheet Title">
       <div>Content</div>
-    </BottomSheet>
+    </BottomSheet>,
   );
   expect(screen.getByText("Sheet Title")).toBeInTheDocument();
 });
@@ -20,7 +20,7 @@ test("renders children when opened", () => {
   render(
     <BottomSheet opened={true} onClose={() => {}} title="Title">
       <div>Test Content</div>
-    </BottomSheet>
+    </BottomSheet>,
   );
   expect(screen.getByText("Test Content")).toBeInTheDocument();
 });
@@ -29,7 +29,7 @@ test("does not render when closed", () => {
   render(
     <BottomSheet opened={false} onClose={() => {}} title="Title">
       <div>Hidden Content</div>
-    </BottomSheet>
+    </BottomSheet>,
   );
   expect(screen.queryByText("Hidden Content")).not.toBeInTheDocument();
 });
@@ -38,7 +38,7 @@ test("close button meets touch target size", () => {
   render(
     <BottomSheet opened={true} onClose={() => {}} title="Title">
       <div>Content</div>
-    </BottomSheet>
+    </BottomSheet>,
   );
   const closeButton = screen.getByRole("button", { name: /close/i });
   const style = window.getComputedStyle(closeButton);

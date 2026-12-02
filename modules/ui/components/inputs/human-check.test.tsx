@@ -16,7 +16,7 @@ test("renders status text", () => {
       retryLabel="Retry"
       signInText="Sign in"
       signInHref="/auth"
-    />
+    />,
   );
   expect(screen.getByText("Please verify")).toBeInTheDocument();
 });
@@ -31,7 +31,7 @@ test("displays error with alert role and icon", () => {
       retryLabel="Retry"
       signInText="Sign in"
       signInHref="/auth"
-    />
+    />,
   );
   const alert = screen.getByRole("alert");
   expect(alert).toBeInTheDocument();
@@ -49,7 +49,7 @@ test("shows retry button on failed state", () => {
       retryLabel="Try again"
       signInText="Sign in"
       signInHref="/auth"
-    />
+    />,
   );
   const retryButton = screen.getByRole("button", { name: "Try again" });
   expect(retryButton).toBeInTheDocument();
@@ -67,7 +67,7 @@ test("shows retry button on expired state", () => {
       retryLabel="Retry"
       signInText="Sign in"
       signInHref="/auth"
-    />
+    />,
   );
   expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
 });
@@ -81,7 +81,7 @@ test("shows sign in link when required", () => {
       retryLabel="Retry"
       signInText="Or sign in to join"
       signInHref="/auth/signin"
-    />
+    />,
   );
   const link = screen.getByRole("link", { name: "Or sign in to join" });
   expect(link).toBeInTheDocument();
@@ -97,7 +97,7 @@ test("does not show sign in link when not required", () => {
       retryLabel="Retry"
       signInText="Sign in"
       signInHref="/auth"
-    />
+    />,
   );
   expect(screen.queryByRole("link")).not.toBeInTheDocument();
 });

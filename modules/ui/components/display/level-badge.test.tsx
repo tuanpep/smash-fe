@@ -46,7 +46,7 @@ test("renders all 9 levels correctly", () => {
       {levels.map((item) => (
         <LevelBadge key={item.level} level={item.level} label={item.label} />
       ))}
-    </>
+    </>,
   );
 
   levels.forEach(({ label }) => {

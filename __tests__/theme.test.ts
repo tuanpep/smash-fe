@@ -97,9 +97,11 @@ test("theme.other includes all required tokens", () => {
 });
 
 test("smashCssVariablesResolver includes smash-specific tokens", () => {
-  const { smashCssVariablesResolver } = require("@/modules/ui/theme/arco-theme");
+  const {
+    smashCssVariablesResolver,
+  } = require("@/modules/ui/theme/arco-theme");
   const resolved = smashCssVariablesResolver(arcoTheme);
-  
+
   expect(resolved.variables).toBeDefined();
   expect(resolved.variables["--smash-control-height-touch"]).toBe("48px");
   expect(resolved.variables["--smash-touch-target"]).toBe("44px");
@@ -107,19 +109,27 @@ test("smashCssVariablesResolver includes smash-specific tokens", () => {
   expect(resolved.variables["--smash-radius-card"]).toBe("8px");
   expect(resolved.variables["--smash-sheet-radius"]).toBe("8px 8px 0 0");
   expect(resolved.variables["--smash-input-font-size-touch"]).toBe("16px");
-  
+
   expect(resolved.light).toBeDefined();
-  expect(resolved.light["--smash-input-border"]).toBe("var(--mantine-color-gray-5)");
-  expect(resolved.light["--smash-primary-hover"]).toBe("var(--mantine-color-arcoblue-6)");
-  expect(resolved.light["--smash-focus-ring"]).toBe("2px solid var(--mantine-color-arcoblue-5)");
+  expect(resolved.light["--smash-input-border"]).toBe(
+    "var(--mantine-color-gray-5)",
+  );
+  expect(resolved.light["--smash-primary-hover"]).toBe(
+    "var(--mantine-color-arcoblue-6)",
+  );
+  expect(resolved.light["--smash-focus-ring"]).toBe(
+    "2px solid var(--mantine-color-arcoblue-5)",
+  );
   expect(resolved.light["--smash-level-newbie-bg"]).toBe(levelBadge.newbie.bg);
   expect(resolved.light["--smash-level-newbie-fg"]).toBe(levelBadge.newbie.fg);
-  expect(resolved.light["--smash-level-newbie-bd"]).toBe(levelBadge.newbie.border);
+  expect(resolved.light["--smash-level-newbie-bd"]).toBe(
+    levelBadge.newbie.border,
+  );
 });
 
 test("Arco color palette includes all required colors", () => {
   const { arcoLightColors } = require("@/modules/ui/theme/arco-palette");
-  
+
   expect(arcoLightColors.arcoblue).toBeDefined();
   expect(arcoLightColors.red).toBeDefined();
   expect(arcoLightColors.orange).toBeDefined();
