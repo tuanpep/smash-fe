@@ -1,6 +1,7 @@
 "use client";
 
 import { Button, Container, Stack, Title } from "@mantine/core";
+import { notFound } from "next/navigation";
 import { useState } from "react";
 
 import { BottomSheet } from "@/modules/ui/components/overlays/bottom-sheet";
@@ -20,7 +21,7 @@ export default function DevUIPage() {
   const [humanState, setHumanState] = useState<HumanCheckState>("idle");
 
   if (process.env.NODE_ENV === "production") {
-    return null;
+    notFound();
   }
 
   const levelLabels: Record<LevelId, string> = {
@@ -43,15 +44,15 @@ export default function DevUIPage() {
         <Stack gap="sm">
           <Title order={3}>Level Badges</Title>
           <Stack gap="xs">
-            <LevelBadge level="newbie" label="Newbie" />
-            <LevelBadge level="y" label="Y" />
-            <LevelBadge level="tby" label="TBY" />
-            <LevelBadge level="tbMinus" label="TB-" />
-            <LevelBadge level="tb" label="TB" />
-            <LevelBadge level="tbPlus" label="TB+" />
-            <LevelBadge level="k" label="K" />
-            <LevelBadge level="kPlus" label="K+" />
-            <LevelBadge level="pro" label="Pro" />
+            <LevelBadge level="newbie" label="Newbie" data-testid="level-badge-newbie" />
+            <LevelBadge level="y" label="Y" data-testid="level-badge-y" />
+            <LevelBadge level="tby" label="TBY" data-testid="level-badge-tby" />
+            <LevelBadge level="tbMinus" label="TB-" data-testid="level-badge-tbMinus" />
+            <LevelBadge level="tb" label="TB" data-testid="level-badge-tb" />
+            <LevelBadge level="tbPlus" label="TB+" data-testid="level-badge-tbPlus" />
+            <LevelBadge level="k" label="K" data-testid="level-badge-k" />
+            <LevelBadge level="kPlus" label="K+" data-testid="level-badge-kPlus" />
+            <LevelBadge level="pro" label="Pro" data-testid="level-badge-pro" />
           </Stack>
         </Stack>
 
@@ -66,12 +67,23 @@ export default function DevUIPage() {
             value={code}
             onChange={setCode}
             onResend={() => console.log("Resend")}
+            resendLabel="Resend code"
+            resendingLabel="Code sent"
+            ariaLabel="Verification code digit"
+            resendCooldownSeconds={60}
           />
         </Stack>
 
         <Stack gap="sm">
           <Title order={3}>Human Check</Title>
-          <HumanCheck state={humanState} />
+          <HumanCheck
+            state={humanState}
+            required={true}
+            statusText="Please verify you are human"
+            retryLabel="Retry verification"
+            signInText="Or sign in to join"
+            signInHref="/auth/signin"
+          />
           <Button
             onClick={() => setHumanState("checking")}
             className={classes.button}
@@ -84,8 +96,11 @@ export default function DevUIPage() {
           <Title order={3}>Profile Completeness Card</Title>
           <ProfileCompletenessCard
             value={65}
+            title="Complete your profile"
             description="Add more information to your profile"
+            ariaLabel="Profile completion progress"
             onDismiss={() => console.log("Dismissed")}
+            dismissAriaLabel="Dismiss"
           />
         </Stack>
 
