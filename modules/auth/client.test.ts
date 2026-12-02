@@ -86,6 +86,39 @@ describe("createFakeAuthClient", () => {
     );
   });
 
+  test("pending Facebook identity stays inactive until email is verified", async () => {
+    const client = createFakeAuthClient({ sendDelayMs: 0, verifyDelayMs: 0 });
+    const pending = await client.beginPendingSocialIdentity({
+      provider: "facebook",
+      providerAccountId: "fb_123",
+    });
+    expect(pending.user.email).toBeNull();
+    expect(pending.user.isActive).toBe(false);
+    expect(pending.user.emailVerified).toBe(false);
+    expect(client.lastPendingProviderAccountId).toBe("fb_123");
+
+    const attached = await client.attachEmailToPendingIdentity({
+      email: "fb@example.com",
+      turnstileToken: "tok",
+    });
+    expect(attached.ok).toBe(true);
+    if (attached.ok) {
+      expect(attached.session.user.email).toBe("fb@example.com");
+      expect(attached.session.user.isActive).toBe(false);
+      expect(attached.session.user.emailVerified).toBe(false);
+    }
+
+    const verified = await client.verifyEmailCode({
+      email: "fb@example.com",
+      code: "000000",
+    });
+    expect(verified.ok).toBe(true);
+    if (verified.ok) {
+      expect(verified.session.user.isActive).toBe(true);
+      expect(verified.session.user.emailVerified).toBe(true);
+    }
+  });
+
   test("display name never uses email local-part or Member", async () => {
     const client = createFakeAuthClient({ verifyDelayMs: 0 });
     const result = await client.verifyEmailCode({
