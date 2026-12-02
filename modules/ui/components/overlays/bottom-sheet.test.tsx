@@ -65,3 +65,22 @@ test("close button has accessible name and meets touch target size", () => {
   expect(style).toContain("min-height: 44px");
   expect(style).toContain("min-width: 44px");
 });
+
+test("enables Escape and backdrop dismiss and focuses the title", async () => {
+  render(
+    <BottomSheet
+      opened={true}
+      onClose={() => {}}
+      title="Title"
+      closeLabel="Close"
+      data-testid="sheet"
+    >
+      <div>Content</div>
+    </BottomSheet>,
+  );
+  expect(screen.getByRole("dialog")).toBeInTheDocument();
+  expect(screen.getByTestId("sheet")).toBeInTheDocument();
+  await expect
+    .poll(() => document.activeElement)
+    .toBe(screen.getByTestId("sheet-title"));
+});

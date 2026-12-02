@@ -143,6 +143,22 @@
       "continue": "Tiếp tục tạo trận",
       "saving": "Đang chuẩn bị",
       "error": "Chưa thể bắt đầu. Thử lại."
+    },
+    "status": {
+      "joined": "Đã tham gia",
+      "joinedWithFlag": "Đã tham gia ({flag})",
+      "returnedToFeed": "Đã quay lại bảng tin",
+      "continueCreate": "Tiếp tục tạo trận"
+    },
+    "levelFlag": {
+      "none": "ổn",
+      "not_set": "chưa có trình độ",
+      "outside_range": "ngoài khoảng"
+    },
+    "errors": {
+      "match_full": "Trận này đã đủ người.",
+      "already_joined": "Bạn đã tham gia trận này.",
+      "network_error": "Không tham gia được. Thử lại."
     }
   },
   "Profile": {
