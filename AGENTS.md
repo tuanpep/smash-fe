@@ -77,9 +77,6 @@ modules/          Feature modules organized by domain
   ui/             Shared UI components and theme
     components/   Mantine/Arco component extensions
     theme/        Arco Design theme configuration
-  release/        Example feature module
-    components/   Feature-specific components
-    lib/          Feature-specific utilities
 
 lib/              Shared utilities and configurations
   i18n/           Internationalization setup
@@ -125,7 +122,7 @@ test-utils/       Shared testing utilities (render helpers)
 - Types: `feat`, `fix`, `chore`, `docs`, `style`, `refactor`, `test`, `perf`
 - Keep commits atomic and focused
 - Examples:
-  - `feat(release): add rollout progress indicator`
+  - `feat(ui): add loading indicator component`
   - `fix(ui): correct button disabled state`
   - `chore(deps): update Mantine to 9.8.4`
 

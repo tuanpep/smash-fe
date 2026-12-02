@@ -62,15 +62,33 @@ Each task gets its own pull request with:
 - All CI checks passing
 - Evidence of acceptance criteria being met
 
+### Branch Naming Convention
+
+All feature branches must follow the format:
+
+```
+feat/<task-id>-<slug>
+```
+
+Where:
+
+- `<task-id>` is the issue or task identifier (e.g., `123`, `ABC-456`)
+- `<slug>` is a short kebab-case description (e.g., `add-loading-indicator`)
+
+Examples:
+
+- `feat/42-add-user-profile`
+- `feat/SMASH-123-implement-search`
+
 ### Cloud Agent PRs
 
 When a cloud agent creates a PR:
 
-1. The agent creates a feature branch
+1. The agent creates a feature branch following the naming convention
 2. The agent commits changes with descriptive messages
 3. The agent pushes the branch
 4. The agent opens a PR using the template
-5. The agent waits for CI results
+5. The agent waits for CI results (all checks are blocking)
 6. The agent adds a task ledger comment with cost information
 7. A human reviews and merges
 
@@ -84,7 +102,7 @@ All PRs must pass:
 - Style lint (Stylelint)
 - Unit tests (Vitest)
 - Build (Next.js)
-- E2E tests (Playwright) - non-blocking if flaky
+- E2E tests (Playwright)
 
 ### Review Process
 
@@ -105,7 +123,7 @@ After approval:
 1. Reviewer approves the PR
 2. Reviewer or author merges (squash merge preferred)
 3. Feature branch is deleted automatically
-4. Changes flow to `main` and trigger deployment
+4. Changes flow to `main`
 
 ## Risky Changes
 
