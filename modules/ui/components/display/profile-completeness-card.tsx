@@ -8,6 +8,7 @@ import {
   Text,
   Title,
 } from "@mantine/core";
+import type { ReactNode } from "react";
 
 export interface ProfileCompletenessCardProps {
   value: number;
@@ -16,6 +17,8 @@ export interface ProfileCompletenessCardProps {
   ariaLabel: string;
   onDismiss?: () => void;
   dismissAriaLabel: string;
+  /** Optional chips or actions (e.g. missing-field shortcuts). */
+  children?: ReactNode;
 }
 
 export function ProfileCompletenessCard({
@@ -25,9 +28,15 @@ export function ProfileCompletenessCard({
   ariaLabel,
   onDismiss,
   dismissAriaLabel,
+  children,
 }: ProfileCompletenessCardProps) {
   return (
-    <Paper withBorder p="md" pos="relative">
+    <Paper
+      withBorder
+      p="md"
+      pos="relative"
+      data-testid="profile-completeness-card"
+    >
       <Stack gap="sm" pr={onDismiss ? 36 : 0}>
         <Title order={6}>{title}</Title>
         {description && (
@@ -43,6 +52,7 @@ export function ProfileCompletenessCard({
           aria-valuemax={100}
           role="progressbar"
         />
+        {children}
       </Stack>
       {onDismiss && (
         <CloseButton
