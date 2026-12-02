@@ -34,6 +34,7 @@ export function AppSkipLink({ onClick }: { onClick: () => void }) {
 
 export function AppHeaderToolbar() {
   const t = useTranslations("App");
+  const tCommon = useTranslations("Common");
   const locale = useLocale();
   const [pending, startTransition] = useTransition();
   const [languageError, setLanguageError] = useState(false);
@@ -50,8 +51,8 @@ export function AppHeaderToolbar() {
           size="xs"
           w={110}
           data={[
-            { value: "vi", label: "Tiếng Việt" },
-            { value: "en", label: "English" },
+            { value: "vi", label: tCommon("langVi") },
+            { value: "en", label: tCommon("langEn") },
           ]}
           allowDeselect={false}
           onChange={(nextLocale) => {

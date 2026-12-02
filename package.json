@@ -17,6 +17,7 @@
     "test:run": "vitest run",
     "test:e2e": "playwright test",
     "analyze": "cross-env ANALYZE=true next build",
+    "i18n:check": "node scripts/i18n-check.js",
     "check": "bun run format:check && bun run lint && bun run stylelint && bun run typecheck && bun run test:run"
   },
   "dependencies": {
