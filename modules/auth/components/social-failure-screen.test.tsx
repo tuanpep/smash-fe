@@ -11,15 +11,15 @@ import type { SocialFailureState } from "../lib/social-state";
 
 import { SocialFailureScreen } from "./social-failure-screen";
 
-const push = vi.fn();
+const replace = vi.fn();
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push, replace: vi.fn(), back: vi.fn() }),
+  useRouter: () => ({ push: vi.fn(), replace, back: vi.fn() }),
 }));
 
 afterEach(() => {
   cleanup();
-  push.mockReset();
+  replace.mockReset();
 });
 
 function renderFailure(
@@ -68,7 +68,7 @@ describe("SocialFailureScreen", () => {
     });
     fireEvent.click(screen.getByTestId("social-add-email-submit"));
     await waitFor(() => {
-      expect(push).toHaveBeenCalledWith(
+      expect(replace).toHaveBeenCalledWith(
         expect.stringMatching(
           /\/auth\/verify\?email=new%40example\.com&cooldown=45&from=facebook-no-email/,
         ),

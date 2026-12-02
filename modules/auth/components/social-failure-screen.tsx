@@ -148,7 +148,7 @@ export function SocialFailureScreen({
         from: "facebook-no-email",
       });
       if (next) params.set("next", next);
-      router.push(`/auth/verify?${params.toString()}`);
+      router.replace(`/auth/verify?${params.toString()}`);
     } catch {
       setError({ kind: "network_error" });
     } finally {
@@ -182,7 +182,12 @@ export function SocialFailureScreen({
     return (
       <AuthShell title={t("addEmailTitle")}>
         <Stack gap="md" data-testid="social-failure-facebook-no-email">
-          <Text size="sm" className={classes.body}>
+          <Text
+            size="sm"
+            className={classes.body}
+            role="status"
+            aria-live="polite"
+          >
             {t("addEmailBody")}
           </Text>
 
@@ -229,10 +234,17 @@ export function SocialFailureScreen({
   }
 
   return (
-    <AuthShell title={t(titleKey(state))}>
+    <AuthShell title={t(titleKey(state))} titleFocusKey={state}>
       <Stack gap="md" data-testid={`social-failure-${state}`}>
         {state === "google-error" ? (
-          <Text size="sm" c="dimmed" className={classes.body}>
+          <Text
+            size="sm"
+            c="dimmed"
+            className={classes.body}
+            role="status"
+            aria-live="polite"
+            data-testid="social-failure-status"
+          >
             {t("googleErrorBody")}
           </Text>
         ) : null}

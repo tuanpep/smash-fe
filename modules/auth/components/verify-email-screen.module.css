@@ -10,3 +10,9 @@
     min-height: var(--smash-control-height-touch) !important;
   }
 }
+
+.change-email {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--smash-touch-target);
+}

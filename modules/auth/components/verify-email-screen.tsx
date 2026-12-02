@@ -142,6 +142,12 @@ export function VerifyEmailScreen({
               router.push(path);
             });
           }, 600);
+        } else {
+          window.requestAnimationFrame(() => {
+            document
+              .querySelector<HTMLElement>('[data-testid="auth-title"]')
+              ?.focus({ preventScroll: true });
+          });
         }
         return;
       }
@@ -205,13 +211,16 @@ export function VerifyEmailScreen({
 
   const title =
     status.kind === "success" ? tSocial("verifiedTitle") : tInactive("title");
+  // Focus the heading on status changes; leave idle alone so PinInput autofocus wins.
+  const titleFocusKey =
+    status.kind === "idle" || status.kind === "verifying" ? null : status.kind;
 
   return (
-    <AuthShell title={title}>
+    <AuthShell title={title} titleFocusKey={titleFocusKey}>
       <Stack gap="md" data-testid="verify-your-email">
         {status.kind !== "success" ? (
           <>
-            <Text size="sm" c="dimmed">
+            <Text size="sm" c="dimmed" role="status" aria-live="polite">
               {tInactive("body")}
             </Text>
             <Text size="sm" data-testid="verify-sent-to">
@@ -220,6 +229,7 @@ export function VerifyEmailScreen({
             <Anchor
               href={changeEmailHref()}
               size="sm"
+              className={classes["change-email"]}
               data-testid="verify-change-email"
             >
               {tInactive("changeEmail")}
@@ -251,9 +261,19 @@ export function VerifyEmailScreen({
               })}
               cooldownSeconds={cooldownSeconds}
               disabled={pinDisabled}
-              autoFocus
+              autoFocus={status.kind === "idle"}
               showResend={status.kind !== "locked"}
             />
+            {status.kind === "verifying" ? (
+              <Text
+                size="sm"
+                role="status"
+                aria-live="polite"
+                data-testid="verify-verifying"
+              >
+                {tCode("verifying")}
+              </Text>
+            ) : null}
             <Button
               type="button"
               onClick={() => {
@@ -270,7 +290,12 @@ export function VerifyEmailScreen({
             </Button>
           </>
         ) : (
-          <Text size="sm" data-testid="verify-success">
+          <Text
+            size="sm"
+            role="status"
+            aria-live="polite"
+            data-testid="verify-success"
+          >
             {tSocial("verifiedTitle")}
           </Text>
         )}
