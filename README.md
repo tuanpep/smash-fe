@@ -20,21 +20,21 @@ The app will be available at [http://localhost:3000](http://localhost:3000).
 
 ## Available Scripts
 
-| Script             | Description                                |
-| ------------------ | ------------------------------------------ |
-| `bun run dev`      | Start development server                   |
-| `bun run build`    | Build for production                       |
-| `bun run start`    | Start production server                    |
-| `bun run lint`     | Run ESLint                                 |
-| `bun run lint:fix` | Run ESLint and fix issues                  |
-| `bun run format`   | Format code with Prettier                  |
-| `bun run format:check` | Check code formatting                  |
-| `bun run typecheck` | Type-check with TypeScript                |
-| `bun run stylelint` | Lint CSS files                            |
-| `bun run test`     | Run unit tests in watch mode               |
-| `bun run test:run` | Run unit tests once                        |
-| `bun run test:e2e` | Run end-to-end tests                       |
-| `bun run check`    | Run all checks (format, lint, stylelint, typecheck, tests) |
+| Script                 | Description                                                |
+| ---------------------- | ---------------------------------------------------------- |
+| `bun run dev`          | Start development server                                   |
+| `bun run build`        | Build for production                                       |
+| `bun run start`        | Start production server                                    |
+| `bun run lint`         | Run ESLint                                                 |
+| `bun run lint:fix`     | Run ESLint and fix issues                                  |
+| `bun run format`       | Format code with Prettier                                  |
+| `bun run format:check` | Check code formatting                                      |
+| `bun run typecheck`    | Type-check with TypeScript                                 |
+| `bun run stylelint`    | Lint CSS files                                             |
+| `bun run test`         | Run unit tests in watch mode                               |
+| `bun run test:run`     | Run unit tests once                                        |
+| `bun run test:e2e`     | Run end-to-end tests                                       |
+| `bun run check`        | Run all checks (format, lint, stylelint, typecheck, tests) |
 
 ## Project Structure
 
@@ -65,6 +65,7 @@ __tests__/        - Unit tests
 ## Development Guidelines
 
 See `.cursor/skills/app-modules/SKILL.md` for detailed guidelines on:
+
 - Module structure and placement
 - Component organization
 - Testing practices
