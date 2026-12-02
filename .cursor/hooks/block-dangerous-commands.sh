@@ -28,8 +28,11 @@ check_dangerous_rm() {
   
   # Strip common prefixes: sudo, command, env VAR=val, /bin/, /usr/bin/, etc.
   # Handle env with variable assignments like "FOO=1 rm"
-  cmd=$(echo "$cmd" | sed -E 's/^(sudo|command|env|\/bin\/|\/usr\/bin\/|\/sbin\/|\/usr\/sbin\/)[[:space:]]+//')
+  cmd=$(echo "$cmd" | sed -E 's/^(sudo|command|env)[[:space:]]+//')
   cmd=$(echo "$cmd" | sed -E 's/^[A-Z_][A-Z0-9_]*=[^[:space:]]+[[:space:]]+//')
+  
+  # Strip leading absolute path from command (e.g., /bin/rm -> rm, /usr/bin/rm -> rm)
+  cmd=$(echo "$cmd" | sed -E 's#^(/[^[:space:]]*/)?rm#rm#')
   
   # Check if this is an rm command
   if [[ ! "$cmd" =~ ^rm[[:space:]] ]]; then
@@ -84,6 +87,25 @@ if [[ "$command" =~ (bash|sh)[[:space:]]+-c[[:space:]]+[\"\']([^\"\']+)[\"\'] ]]
       }'
     exit 2
   fi
+  
+  # Also split the inner command on && || ; |
+  IFS=$'\n' read -rd '' -a inner_segments < <(echo "$inner_cmd" | sed -E 's/(&&|\|\||;|\|)/\n/g') || true
+  for segment in "${inner_segments[@]}"; do
+    segment=$(echo "$segment" | xargs)  # Trim whitespace
+    if [ -n "$segment" ]; then
+      if check_dangerous_rm "$segment"; then
+        jq -n \
+          --arg cmd "$original_command" \
+          '{
+            "continue": false,
+            "permission": "deny",
+            "user_message": "Command blocked: Dangerous rm -rf detected.",
+            "agent_message": ("The command \"" + $cmd + "\" contains \"rm -rf\" with a dangerous path that could delete the repository or critical directories. This command is blocked.")
+          }'
+        exit 2
+      fi
+    fi
+  done
 fi
 
 # Split on &&, ||, ;, | and newlines
@@ -119,8 +141,8 @@ if [[ "$command" =~ git[[:space:]] ]]; then
     targets_protected=false
     bare_force=false
     
-    # Check for force flags: -f, --force*, -fu, or +refspec
-    if [[ "$normalized_cmd" =~ (^|[[:space:]])(-f|-fu|--force[^[:space:]]*)([[:space:]]|$) ]] || \
+    # Check for force flags: -f, --force*, -fu, -fv, -uf, --mirror, or +refspec
+    if [[ "$normalized_cmd" =~ (^|[[:space:]])(-f|-fu|-fv|-uf|--force[^[:space:]]*|--mirror)([[:space:]]|$) ]] || \
        [[ "$normalized_cmd" =~ (^|[[:space:]])\+[^[:space:]]+ ]]; then
       has_force=true
     fi
@@ -138,7 +160,7 @@ if [[ "$command" =~ git[[:space:]] ]]; then
       words_after_push=$(echo "$normalized_cmd" | sed -E 's/.*git[[:space:]]+push[[:space:]]+//' | wc -w)
       if [ "$words_after_push" -le 2 ]; then
         # Could be "git push -f" or "git push --force origin" (remote without branch)
-        if [[ ! "$normalized_cmd" =~ git[[:space:]]+push[[:space:]]+(-f|--force[^[:space:]]*)[[:space:]]+origin[[:space:]]+[a-zA-Z0-9/_-]+ ]]; then
+        if [[ ! "$normalized_cmd" =~ git[[:space:]]+push[[:space:]]+(-f|-fu|-fv|-uf|--force[^[:space:]]*)[[:space:]]+origin[[:space:]]+[a-zA-Z0-9/_-]+ ]]; then
           bare_force=true
         fi
       fi
