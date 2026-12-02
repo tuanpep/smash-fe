@@ -148,7 +148,7 @@ The `main` branch is protected. All changes must go through pull requests.
 - Run dev server, build, typecheck, lint, format, stylelint, unit tests
 - Fix lint, type, or test errors
 - Update documentation in `README.md`, `docs/`, or comments
-- Create feature branches following the naming convention
+- Create feature branches following the naming convention: `feat/<task-id>-<slug>`
 
 ### ⚠️ Ask First
 
@@ -158,6 +158,7 @@ The `main` branch is protected. All changes must go through pull requests.
 - Upgrade major versions of existing dependencies
 - Change CI workflow files (`.github/workflows/**`)
 - Modify CODEOWNERS (`.github/CODEOWNERS`)
+- Edit `AGENTS.md` (this file requires human approval due to hook protection)
 - Change permission or authentication logic
 - Alter database schemas or migrations
 - Modify environment variable validation (`app/env.ts`)

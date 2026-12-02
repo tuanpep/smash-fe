@@ -23,11 +23,19 @@ test_hook() {
   local hook_script="$2"
   local input_json="$3"
   local expected_permission="$4"  # "allow" or "deny"
+  local expected_exit_code="$5"   # optional, defaults to 0 for allow, 2 for deny
+  
+  if [ -z "$expected_exit_code" ]; then
+    if [ "$expected_permission" == "deny" ]; then
+      expected_exit_code=2
+    else
+      expected_exit_code=0
+    fi
+  fi
   
   echo -n "Testing: $test_name ... "
   
   # Run the hook and capture output, with timeout to prevent hanging
-  # Note: We need to handle exit codes without failing due to set -e
   set +e
   result=$(timeout 5s bash "$hook_script" <<< "$input_json" 2>&1)
   exit_code=$?
@@ -41,9 +49,18 @@ test_hook() {
     return
   fi
   
+  # Check exit code
+  if [ $exit_code -ne $expected_exit_code ]; then
+    echo -e "${RED}FAIL${NC} (exit code $exit_code, expected $expected_exit_code)"
+    echo "  Input: $input_json"
+    echo "  Output: $result"
+    fail_count=$((fail_count + 1))
+    return
+  fi
+  
   if [[ "$expected_permission" == "deny" ]]; then
     if [[ "$result" =~ \"permission\":[[:space:]]*\"deny\" ]] || [[ "$result" =~ \"continue\":[[:space:]]*false ]]; then
-      echo -e "${GREEN}PASS${NC} (blocked as expected)"
+      echo -e "${GREEN}PASS${NC} (blocked as expected, exit $exit_code)"
       pass_count=$((pass_count + 1))
     else
       echo -e "${RED}FAIL${NC} (should have blocked)"
@@ -53,7 +70,7 @@ test_hook() {
     fi
   else
     if [[ "$result" =~ \"permission\":[[:space:]]*\"allow\" ]] || [[ "$result" =~ \"continue\":[[:space:]]*true ]]; then
-      echo -e "${GREEN}PASS${NC} (allowed as expected)"
+      echo -e "${GREEN}PASS${NC} (allowed as expected, exit $exit_code)"
       pass_count=$((pass_count + 1))
     else
       echo -e "${RED}FAIL${NC} (should have allowed)"
@@ -72,8 +89,14 @@ echo "========================================="
 test_hook "Block .github/workflows/ci.yml" "$PROTECTED_FILES_HOOK" \
   '{"tool":"Write","tool_input":{"path":".github/workflows/ci.yml"}}' "deny"
 
+test_hook "Block .github/dependabot.yml" "$PROTECTED_FILES_HOOK" \
+  '{"tool":"Write","tool_input":{"path":".github/dependabot.yml"}}' "deny"
+
 test_hook "Block .github/CODEOWNERS" "$PROTECTED_FILES_HOOK" \
   '{"tool":"Write","tool_input":{"path":".github/CODEOWNERS"}}' "deny"
+
+test_hook "Block .github/pull_request_template.md" "$PROTECTED_FILES_HOOK" \
+  '{"tool":"Write","tool_input":{"path":".github/pull_request_template.md"}}' "deny"
 
 test_hook "Block bun.lock" "$PROTECTED_FILES_HOOK" \
   '{"tool":"Write","tool_input":{"path":"bun.lock"}}' "deny"
@@ -92,6 +115,10 @@ test_hook "Block AGENTS.md" "$PROTECTED_FILES_HOOK" \
 
 test_hook "Block nested AGENTS.md" "$PROTECTED_FILES_HOOK" \
   '{"tool":"Write","tool_input":{"path":"docs/AGENTS.md"}}' "deny"
+
+# Test with file_path instead of path
+test_hook "Block with file_path location" "$PROTECTED_FILES_HOOK" \
+  '{"tool":"Write","tool_input":{"file_path":".github/workflows/ci.yml"}}' "deny"
 
 # Non-protected files that should be ALLOWED
 test_hook "Allow app/page.tsx" "$PROTECTED_FILES_HOOK" \
@@ -121,17 +148,41 @@ test_hook "Block: rm -r -f /" "$DANGEROUS_COMMANDS_HOOK" \
 test_hook "Block: rm -f -r /" "$DANGEROUS_COMMANDS_HOOK" \
   '{"command":"rm -f -r /"}' "deny"
 
+test_hook "Block: rm -rf /*" "$DANGEROUS_COMMANDS_HOOK" \
+  '{"command":"rm -rf /*"}' "deny"
+
 test_hook "Block: rm -rf ~" "$DANGEROUS_COMMANDS_HOOK" \
   '{"command":"rm -rf ~"}' "deny"
+
+test_hook "Block: rm -rf ~/" "$DANGEROUS_COMMANDS_HOOK" \
+  '{"command":"rm -rf ~/"}' "deny"
 
 test_hook "Block: rm -rf \$HOME" "$DANGEROUS_COMMANDS_HOOK" \
   '{"command":"rm -rf $HOME"}' "deny"
 
+test_hook "Block: rm -rf \$HOME/" "$DANGEROUS_COMMANDS_HOOK" \
+  '{"command":"rm -rf $HOME/"}' "deny"
+
 test_hook "Block: rm -rf ." "$DANGEROUS_COMMANDS_HOOK" \
   '{"command":"rm -rf ."}' "deny"
 
+test_hook "Block: rm -rf .." "$DANGEROUS_COMMANDS_HOOK" \
+  '{"command":"rm -rf .."}' "deny"
+
+test_hook "Block: rm -rf .*" "$DANGEROUS_COMMANDS_HOOK" \
+  '{"command":"rm -rf .*"}' "deny"
+
 test_hook "Block: rm -rf *" "$DANGEROUS_COMMANDS_HOOK" \
   '{"command":"rm -rf *"}' "deny"
+
+test_hook "Block: cd x && rm -rf /" "$DANGEROUS_COMMANDS_HOOK" \
+  '{"command":"cd x && rm -rf /"}' "deny"
+
+test_hook "Block: sudo rm -rf /" "$DANGEROUS_COMMANDS_HOOK" \
+  '{"command":"sudo rm -rf /"}' "deny"
+
+test_hook "Block: bash -c \"rm -rf /\"" "$DANGEROUS_COMMANDS_HOOK" \
+  '{"command":"bash -c \"rm -rf /\""}' "deny"
 
 # Safe rm commands that should be ALLOWED
 test_hook "Allow: rm -rf .next" "$DANGEROUS_COMMANDS_HOOK" \
@@ -162,9 +213,21 @@ test_hook "Block: git push -f origin master" "$DANGEROUS_COMMANDS_HOOK" \
 test_hook "Block: git push origin main --force" "$DANGEROUS_COMMANDS_HOOK" \
   '{"command":"git push origin main --force"}' "deny"
 
+test_hook "Block: git push origin +main" "$DANGEROUS_COMMANDS_HOOK" \
+  '{"command":"git push origin +main"}' "deny"
+
+test_hook "Block: git push origin HEAD:main --force" "$DANGEROUS_COMMANDS_HOOK" \
+  '{"command":"git push origin HEAD:main --force"}' "deny"
+
+test_hook "Block: git push --force origin HEAD:main" "$DANGEROUS_COMMANDS_HOOK" \
+  '{"command":"git push --force origin HEAD:main"}' "deny"
+
 # Safe git push commands that should be ALLOWED
 test_hook "Allow: git push origin feature-branch" "$DANGEROUS_COMMANDS_HOOK" \
   '{"command":"git push origin feature-branch"}' "allow"
+
+test_hook "Allow: git push origin feat/x" "$DANGEROUS_COMMANDS_HOOK" \
+  '{"command":"git push origin feat/x"}' "allow"
 
 test_hook "Allow: git push -f origin feature-branch" "$DANGEROUS_COMMANDS_HOOK" \
   '{"command":"git push -f origin feature-branch"}' "allow"
@@ -178,6 +241,48 @@ test_hook "Allow: ls -la" "$DANGEROUS_COMMANDS_HOOK" \
 
 test_hook "Allow: bun run build" "$DANGEROUS_COMMANDS_HOOK" \
   '{"command":"bun run build"}' "allow"
+
+echo ""
+echo "========================================="
+echo "Testing without jq on PATH"
+echo "========================================="
+
+# Test hooks with jq removed from PATH
+test_hook_no_jq() {
+  local test_name="$1"
+  local hook_script="$2"
+  local input_json="$3"
+  
+  echo -n "Testing (no jq): $test_name ... "
+  
+  # Remove only jq from PATH by filtering it out
+  local new_path=$(echo "$PATH" | tr ':' '\n' | grep -v jq | tr '\n' ':' | sed 's/:$//')
+  
+  set +e
+  result=$(PATH="$new_path" timeout 5s bash "$hook_script" <<< "$input_json" 2>&1)
+  exit_code=$?
+  set -e
+  
+  # Should deny with exit 2
+  if [ $exit_code -eq 2 ] && [[ "$result" =~ \"permission\":[[:space:]]*\"deny\" ]]; then
+    echo -e "${GREEN}PASS${NC} (denied without jq, exit $exit_code)"
+    pass_count=$((pass_count + 1))
+  else
+    echo -e "${RED}FAIL${NC} (should deny with exit 2 when jq missing)"
+    echo "  Exit code: $exit_code"
+    echo "  Output: $result"
+    fail_count=$((fail_count + 1))
+  fi
+}
+
+test_hook_no_jq "No jq: rm -rf /" "$DANGEROUS_COMMANDS_HOOK" \
+  '{"command":"rm -rf /"}'
+
+test_hook_no_jq "No jq: git push -f origin main" "$DANGEROUS_COMMANDS_HOOK" \
+  '{"command":"git push -f origin main"}'
+
+test_hook_no_jq "No jq: write to workflows" "$PROTECTED_FILES_HOOK" \
+  '{"tool":"Write","tool_input":{"path":".github/workflows/ci.yml"}}'
 
 echo ""
 echo "========================================="
