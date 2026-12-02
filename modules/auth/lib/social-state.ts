@@ -25,3 +25,19 @@ export function socialProviderForState(
 ): "google" | "facebook" {
   return state.startsWith("facebook") ? "facebook" : "google";
 }
+
+/** next-intl key under Auth.social for the document / page title. */
+export function socialFailureTitleKey(
+  state: SocialFailureState,
+): "googleCancelled" | "googleError" | "facebookCancelled" | "addEmailTitle" {
+  switch (state) {
+    case "google-cancelled":
+      return "googleCancelled";
+    case "google-error":
+      return "googleError";
+    case "facebook-cancelled":
+      return "facebookCancelled";
+    case "facebook-no-email":
+      return "addEmailTitle";
+  }
+}

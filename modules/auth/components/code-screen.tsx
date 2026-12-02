@@ -52,6 +52,7 @@ export function CodeScreen({
   );
   const [resentFlash, setResentFlash] = useState(false);
   const verifyingRef = useRef(false);
+  const resendingRef = useRef(false);
 
   useEffect(() => {
     if (cooldownSeconds <= 0) return;
@@ -150,7 +151,14 @@ export function CodeScreen({
   }
 
   async function handleResend() {
-    if (cooldownSeconds > 0 || status.kind === "verifying") return;
+    if (
+      cooldownSeconds > 0 ||
+      status.kind === "verifying" ||
+      resendingRef.current
+    ) {
+      return;
+    }
+    resendingRef.current = true;
     setResentFlash(false);
     try {
       const result = await client.sendEmailCode({
@@ -175,6 +183,8 @@ export function CodeScreen({
       setResentFlash(true);
     } catch {
       setStatus({ kind: "network_error" });
+    } finally {
+      resendingRef.current = false;
     }
   }
 

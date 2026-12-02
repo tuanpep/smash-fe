@@ -5,11 +5,23 @@ import { Suspense } from "react";
 
 import { SocialFailureScreen } from "@/modules/auth/components/social-failure-screen";
 import { sanitizeNextPath } from "@/modules/auth/lib/next-path";
-import { parseSocialFailureState } from "@/modules/auth/lib/social-state";
+import {
+  parseSocialFailureState,
+  socialFailureTitleKey,
+} from "@/modules/auth/lib/social-state";
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ state?: string }>;
+}): Promise<Metadata> {
+  const params = await searchParams;
+  const state = parseSocialFailureState(params.state);
   const t = await getTranslations("Auth.social");
-  return { title: t("googleError") };
+  if (!state) {
+    return { title: t("googleError") };
+  }
+  return { title: t(socialFailureTitleKey(state)) };
 }
 
 async function SocialPageContent({

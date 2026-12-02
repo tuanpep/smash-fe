@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 
 import {
   parseSocialFailureState,
+  socialFailureTitleKey,
   socialProviderForState,
 } from "./social-state";
 
@@ -32,5 +33,16 @@ describe("socialProviderForState", () => {
     expect(socialProviderForState("google-error")).toBe("google");
     expect(socialProviderForState("facebook-cancelled")).toBe("facebook");
     expect(socialProviderForState("facebook-no-email")).toBe("facebook");
+  });
+});
+
+describe("socialFailureTitleKey", () => {
+  test("maps each 03 state to its Auth.social title key", () => {
+    expect(socialFailureTitleKey("google-cancelled")).toBe("googleCancelled");
+    expect(socialFailureTitleKey("google-error")).toBe("googleError");
+    expect(socialFailureTitleKey("facebook-cancelled")).toBe(
+      "facebookCancelled",
+    );
+    expect(socialFailureTitleKey("facebook-no-email")).toBe("addEmailTitle");
   });
 });

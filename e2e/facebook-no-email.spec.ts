@@ -88,6 +88,13 @@ test.describe("FE-13 social failure screens (03)", () => {
     });
   }
 
+  test("document title follows social failure state", async ({ page }) => {
+    await page.goto("/auth/social?state=google-cancelled");
+    await expect(page).toHaveTitle(`${en.Auth.social.googleCancelled} | Smash`);
+    await page.goto("/auth/social?state=facebook-no-email");
+    await expect(page).toHaveTitle(`${en.Auth.social.addEmailTitle} | Smash`);
+  });
+
   test("facebook-no-email ends at verify-your-email with actions gated", async ({
     page,
   }) => {
@@ -95,7 +102,9 @@ test.describe("FE-13 social failure screens (03)", () => {
     await expect(
       page.getByTestId("social-failure-facebook-no-email"),
     ).toBeVisible();
-    await expect(page.getByText(en.Auth.social.addEmailTitle)).toBeVisible();
+    await expect(page.getByTestId("auth-title")).toHaveText(
+      en.Auth.social.addEmailTitle,
+    );
     await expect(page.getByText(en.Auth.social.addEmailBody)).toBeVisible();
 
     await page.getByTestId("social-add-email").fill("pending@example.com");

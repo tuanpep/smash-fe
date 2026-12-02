@@ -10,6 +10,7 @@ import { normalizeEmail, validateEmail } from "../lib/email";
 import { formatRetryTime } from "../lib/format-retry-time";
 import { sanitizeNextPath } from "../lib/next-path";
 import {
+  socialFailureTitleKey,
   socialProviderForState,
   type SocialFailureState,
 } from "../lib/social-state";
@@ -25,19 +26,6 @@ type AddEmailError =
   | { kind: "invalid" }
   | { kind: "rate_limited"; retryAfterSeconds: number }
   | { kind: "network_error" };
-
-function titleKey(state: SocialFailureState): string {
-  switch (state) {
-    case "google-cancelled":
-      return "googleCancelled";
-    case "google-error":
-      return "googleError";
-    case "facebook-cancelled":
-      return "facebookCancelled";
-    case "facebook-no-email":
-      return "addEmailTitle";
-  }
-}
 
 export function SocialFailureScreen({
   state,
@@ -64,11 +52,15 @@ export function SocialFailureScreen({
     if (state !== "facebook-no-email") return;
     let cancelled = false;
     void (async () => {
-      await client.beginPendingSocialIdentity({
-        provider: "facebook",
-        providerAccountId: "fb_no_email_demo",
-      });
-      if (!cancelled) pendingReadyRef.current = true;
+      try {
+        await client.beginPendingSocialIdentity({
+          provider: "facebook",
+          providerAccountId: "fb_no_email_demo",
+        });
+        if (!cancelled) pendingReadyRef.current = true;
+      } catch {
+        if (!cancelled) setError({ kind: "network_error" });
+      }
     })();
     return () => {
       cancelled = true;
@@ -94,7 +86,8 @@ export function SocialFailureScreen({
           time: formatRetryTime(error.retryAfterSeconds),
         });
       case "network_error":
-        return tCommon("networkBody");
+        // Rendered as a dedicated role=alert below (text-safe colour).
+        return undefined;
       default:
         return undefined;
     }
@@ -180,7 +173,7 @@ export function SocialFailureScreen({
 
   if (state === "facebook-no-email") {
     return (
-      <AuthShell title={t("addEmailTitle")}>
+      <AuthShell title={t(socialFailureTitleKey(state))}>
         <Stack gap="md" data-testid="social-failure-facebook-no-email">
           <Text
             size="sm"
@@ -190,6 +183,17 @@ export function SocialFailureScreen({
           >
             {t("addEmailBody")}
           </Text>
+          {error?.kind === "network_error" ? (
+            <Text
+              size="sm"
+              role="alert"
+              aria-live="assertive"
+              style={{ color: "var(--mantine-color-error)" }}
+              data-testid="social-network-error"
+            >
+              {tCommon("networkBody")}
+            </Text>
+          ) : null}
 
           <form
             onSubmit={handleAddEmail}
@@ -234,7 +238,7 @@ export function SocialFailureScreen({
   }
 
   return (
-    <AuthShell title={t(titleKey(state))} titleFocusKey={state}>
+    <AuthShell title={t(socialFailureTitleKey(state))} titleFocusKey={state}>
       <Stack gap="md" data-testid={`social-failure-${state}`}>
         {state === "google-error" ? (
           <Text

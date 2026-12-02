@@ -86,4 +86,15 @@ describe("SocialFailureScreen", () => {
       await screen.findByText(en.Auth.social.googleErrorBody),
     ).toBeTruthy();
   });
+
+  test("mount rejection surfaces network-error alert", async () => {
+    const client = createFakeAuthClient({ sendDelayMs: 0 });
+    vi.spyOn(client, "beginPendingSocialIdentity").mockRejectedValue(
+      new Error("offline"),
+    );
+    renderFailure("facebook-no-email", client);
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent(en.Common.networkBody);
+    expect(screen.getByTestId("social-network-error")).toBeTruthy();
+  });
 });

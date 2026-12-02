@@ -58,25 +58,30 @@ export function VerifyEmailScreen({
     Math.max(0, initialCooldownSeconds),
   );
   const verifyingRef = useRef(false);
+  const resendingRef = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      let current = await client.getSession();
-      // Rehydrate a pending inactive identity after a full reload so
-      // join/host/follow stay gated until the code succeeds.
-      if (!current || current.user.email !== email) {
-        await client.beginPendingSocialIdentity({
-          provider: "facebook",
-          providerAccountId: "fb_no_email_demo",
-        });
-        const attached = await client.attachEmailToPendingIdentity({
-          email,
-          turnstileToken: DEV_TURNSTILE_TOKEN,
-        });
-        current = attached.ok ? attached.session : await client.getSession();
+      try {
+        let current = await client.getSession();
+        // Rehydrate a pending inactive identity after a full reload so
+        // join/host/follow stay gated until the code succeeds.
+        if (!current || current.user.email !== email) {
+          await client.beginPendingSocialIdentity({
+            provider: "facebook",
+            providerAccountId: "fb_no_email_demo",
+          });
+          const attached = await client.attachEmailToPendingIdentity({
+            email,
+            turnstileToken: DEV_TURNSTILE_TOKEN,
+          });
+          current = attached.ok ? attached.session : await client.getSession();
+        }
+        if (!cancelled) setSession(current);
+      } catch {
+        if (!cancelled) setStatus({ kind: "network_error" });
       }
-      if (!cancelled) setSession(current);
     })();
     return () => {
       cancelled = true;
@@ -180,7 +185,14 @@ export function VerifyEmailScreen({
   }
 
   async function handleResend() {
-    if (cooldownSeconds > 0 || status.kind === "verifying") return;
+    if (
+      cooldownSeconds > 0 ||
+      status.kind === "verifying" ||
+      resendingRef.current
+    ) {
+      return;
+    }
+    resendingRef.current = true;
     try {
       const result = await client.sendEmailCode({
         email,
@@ -206,6 +218,8 @@ export function VerifyEmailScreen({
       setStatus({ kind: "idle" });
     } catch {
       setStatus({ kind: "network_error" });
+    } finally {
+      resendingRef.current = false;
     }
   }
 
