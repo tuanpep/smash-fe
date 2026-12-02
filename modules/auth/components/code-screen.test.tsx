@@ -157,4 +157,19 @@ describe("CodeScreen", () => {
       expect(screen.getByRole("timer").textContent).toMatch(/45/);
     });
   });
+
+  test("double-click resend only sends one code request", async () => {
+    const client = createFakeAuthClient({
+      sendDelayMs: 200,
+      defaultResendCooldownSeconds: 45,
+    });
+    const sendSpy = vi.spyOn(client, "sendEmailCode");
+    renderCode(client, { cooldown: 0 });
+    const resend = screen.getByTestId("code-input-resend");
+    fireEvent.click(resend);
+    fireEvent.click(resend);
+    await waitFor(() => {
+      expect(sendSpy).toHaveBeenCalledTimes(1);
+    });
+  });
 });

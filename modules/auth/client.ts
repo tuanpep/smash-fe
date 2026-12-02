@@ -72,6 +72,30 @@ export type SocialSignInResult =
       error: "cancelled" | "provider_error" | "no_email";
     };
 
+export type BeginPendingSocialInput = {
+  provider: AuthSocialProvider;
+  /** Provider account id — never used as an email stand-in. */
+  providerAccountId: string;
+};
+
+export type AttachEmailToPendingInput = {
+  email: string;
+  turnstileToken: string;
+};
+
+export type AttachEmailToPendingResult =
+  | { ok: true; resendAvailableInSeconds: number; session: AuthSession }
+  | {
+      ok: false;
+      error:
+        | "rate_limited"
+        | "captcha_failed"
+        | "invalid_email"
+        | "network_error"
+        | "no_pending_identity";
+      retryAfterSeconds?: number;
+    };
+
 /**
  * Small typed surface the UI talks to. Better Auth / smash-api adapters
  * will implement this later; tests use {@link createFakeAuthClient}.
@@ -81,6 +105,21 @@ export type AuthClient = {
   sendEmailCode(input: SendEmailCodeInput): Promise<SendEmailCodeResult>;
   verifyEmailCode(input: VerifyEmailCodeInput): Promise<VerifyEmailCodeResult>;
   signInWithSocial(input: SocialSignInInput): Promise<SocialSignInResult>;
+  /**
+   * Facebook (or other untrusted provider) returned no email: create a
+   * pending inactive identity. Join/host/follow stay blocked until an
+   * email is verified by code (Auth C7 / D7).
+   */
+  beginPendingSocialIdentity(
+    input: BeginPendingSocialInput,
+  ): Promise<AuthSession>;
+  /**
+   * Attach an email to the current pending identity and send a code.
+   * Does not activate the account — verifyEmailCode does.
+   */
+  attachEmailToPendingIdentity(
+    input: AttachEmailToPendingInput,
+  ): Promise<AttachEmailToPendingResult>;
   signOut(): Promise<void>;
   /** Absolute or path URL for Google OAuth start (sanitizes `next`). */
   getGoogleAuthUrl(next?: string | null): string;
@@ -105,6 +144,8 @@ export type FakeAuthClient = AuthClient & {
   setSession(session: AuthSession | null): void;
   /** Test helper: last social sign-in request. */
   lastSocialSignIn: SocialSignInInput | null;
+  /** Test helper: last pending social provider account id. */
+  lastPendingProviderAccountId: string | null;
 };
 
 function delay(ms: number): Promise<void> {
@@ -173,13 +214,21 @@ export function createFakeAuthClient(
   const wrongAttemptsByEmail = new Map<string, number>();
   const sendCountByEmail = new Map<string, number>();
   let lastSocialSignIn: SocialSignInInput | null = null;
+  let lastPendingProviderAccountId: string | null = null;
+  let pendingProviderAccountId: string | null = null;
 
   return {
     get lastSocialSignIn() {
       return lastSocialSignIn;
     },
+    get lastPendingProviderAccountId() {
+      return lastPendingProviderAccountId;
+    },
     setSession(next) {
       session = next;
+      if (!next || next.user.isActive) {
+        pendingProviderAccountId = null;
+      }
     },
     async getSession() {
       return session;
@@ -240,10 +289,16 @@ export function createFakeAuthClient(
         return { ok: false, error: "wrong_code", attemptsLeft };
       }
 
+      const existingId =
+        session?.user.email === email || !session?.user.email
+          ? (session?.user.id ?? `user_${email}`)
+          : `user_${email}`;
       const user = buildUser({
-        id: `user_${email}`,
+        id: existingId,
         email,
         emailVerified: true,
+        isActive: true,
+        displayName: session?.user.displayName,
       });
       session = {
         user,
@@ -251,6 +306,7 @@ export function createFakeAuthClient(
           Date.now() + 30 * 24 * 60 * 60 * 1000,
         ).toISOString(),
       };
+      pendingProviderAccountId = null;
       wrongAttemptsByEmail.set(email, 0);
       return { ok: true, session };
     },
@@ -261,8 +317,68 @@ export function createFakeAuthClient(
         redirectUrl: socialRedirectUrl(input.provider, input.next),
       };
     },
+    async beginPendingSocialIdentity(input) {
+      lastPendingProviderAccountId = input.providerAccountId;
+      pendingProviderAccountId = input.providerAccountId;
+      // Provider account id is never used as an email stand-in.
+      const user = buildUser({
+        id: `pending_${input.provider}_${input.providerAccountId}`,
+        email: null,
+        emailVerified: false,
+        isActive: false,
+      });
+      session = {
+        user,
+        expiresAt: new Date(
+          Date.now() + 30 * 24 * 60 * 60 * 1000,
+        ).toISOString(),
+      };
+      return session;
+    },
+    async attachEmailToPendingIdentity(input) {
+      await delay(sendDelayMs);
+      if (!pendingProviderAccountId || !session || session.user.isActive) {
+        return { ok: false, error: "no_pending_identity" };
+      }
+      if (!input.turnstileToken) {
+        return { ok: false, error: "captcha_failed" };
+      }
+      if (!input.email.includes("@")) {
+        return { ok: false, error: "invalid_email" };
+      }
+
+      const email = normalizeEmail(input.email);
+      const local = email.split("@")[0] ?? "";
+      if (local === "rate") {
+        return { ok: false, error: "rate_limited", retryAfterSeconds: 90 };
+      }
+      if (local === "network") {
+        return { ok: false, error: "network_error" };
+      }
+
+      const user = buildUser({
+        id: session.user.id,
+        email,
+        emailVerified: false,
+        isActive: false,
+        displayName: session.user.displayName,
+      });
+      session = {
+        user,
+        expiresAt: session.expiresAt,
+      };
+      wrongAttemptsByEmail.set(email, 0);
+      const prior = sendCountByEmail.get(email) ?? 0;
+      sendCountByEmail.set(email, prior + 1);
+      return {
+        ok: true,
+        resendAvailableInSeconds: defaultResendCooldownSeconds,
+        session,
+      };
+    },
     async signOut() {
       session = null;
+      pendingProviderAccountId = null;
     },
     getGoogleAuthUrl(next) {
       return socialRedirectUrl("google", next);

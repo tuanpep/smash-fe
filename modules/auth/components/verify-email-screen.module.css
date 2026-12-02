@@ -1,0 +1,18 @@
+.actions {
+  width: 100%;
+}
+
+.action {
+  min-height: var(--smash-touch-target);
+  width: 100%;
+
+  @media (width <= 48rem) {
+    min-height: var(--smash-control-height-touch) !important;
+  }
+}
+
+.change-email {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--smash-touch-target);
+}
