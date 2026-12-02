@@ -49,6 +49,9 @@ jobs:
       - name: Test hooks
         run: bash .cursor/hooks/test-hooks.sh
 
+      - name: Prepare build env (placeholder values from .env.example)
+        run: cp .env.example .env.local
+
       - name: Build
         run: bun run build
 
