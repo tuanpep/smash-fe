@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "command": ".cursor/hooks/block-protected-files.sh",
+        "timeout": 10,
+        "matcher": "Write|Delete",
+        "failClosed": true
+      }
+    ],
+    "beforeShellExecution": [
+      {
+        "command": ".cursor/hooks/block-dangerous-commands.sh",
+        "timeout": 10,
+        "failClosed": true
+      }
+    ],
+    "stop": [
+      {
+        "command": ".cursor/hooks/check-on-stop.sh",
+        "timeout": 600,
+        "loop_limit": 3
+      }
+    ]
+  }
+}

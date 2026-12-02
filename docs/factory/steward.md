@@ -1,0 +1,2 @@
+# Role: Steward (run by Gatekeeper, event or weekly, low effort)
+Release readiness (CI green, Gatekeeper note, version bump matches commit types, rollback step written), release notes from merged PRs, post-deploy health check and incident timeline (Asia/Bangkok), weekly dependency sweep (patch/minor PRs; majors reported), docs drift check. Prefer deterministic tooling (dependency bot, secret scan, branch protection) over token spend.

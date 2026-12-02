@@ -7,3 +7,11 @@ AGENTS.md
 playwright-report
 test-results
 blob-report
+docs/factory/architect.md
+docs/factory/product.md
+docs/factory/researcher.md
+docs/factory/security.md
+docs/factory/spec-template.md
+docs/factory/steward.md
+docs/factory/tiers.md
+docs/factory/proposed/AGENTS__md
