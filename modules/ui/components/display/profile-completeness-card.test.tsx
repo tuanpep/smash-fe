@@ -1,0 +1,83 @@
+import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { afterEach, expect, test, vi } from "vitest";
+
+import { render } from "@/test-utils/render";
+
+import { ProfileCompletenessCard } from "./profile-completeness-card";
+
+afterEach(cleanup);
+
+test("renders with title and progress", () => {
+  render(
+    <ProfileCompletenessCard
+      value={65}
+      title="Complete profile"
+      ariaLabel="Progress"
+      dismissAriaLabel="Close"
+    />
+  );
+  expect(screen.getByText("Complete profile")).toBeInTheDocument();
+  const progressbar = screen.getByRole("progressbar");
+  expect(progressbar).toHaveAttribute("aria-valuenow", "65");
+});
+
+test("renders optional description", () => {
+  render(
+    <ProfileCompletenessCard
+      value={50}
+      title="Profile"
+      description="Add more info"
+      ariaLabel="Progress"
+      dismissAriaLabel="Close"
+    />
+  );
+  expect(screen.getByText("Add more info")).toBeInTheDocument();
+});
+
+test("shows dismiss button when onDismiss provided", () => {
+  const handleDismiss = vi.fn();
+  render(
+    <ProfileCompletenessCard
+      value={80}
+      title="Profile"
+      ariaLabel="Progress"
+      onDismiss={handleDismiss}
+      dismissAriaLabel="Dismiss card"
+    />
+  );
+  const button = screen.getByRole("button", { name: "Dismiss card" });
+  expect(button).toBeInTheDocument();
+  fireEvent.click(button);
+  expect(handleDismiss).toHaveBeenCalled();
+});
+
+test("dismiss button meets touch target size", () => {
+  render(
+    <ProfileCompletenessCard
+      value={50}
+      title="Profile"
+      ariaLabel="Progress"
+      onDismiss={() => {}}
+      dismissAriaLabel="Close"
+    />
+  );
+  const button = screen.getByRole("button");
+  const style = window.getComputedStyle(button);
+  expect(style.minHeight).toBe("44px");
+  expect(style.minWidth).toBe("44px");
+});
+
+test("progressbar has correct accessibility attributes", () => {
+  render(
+    <ProfileCompletenessCard
+      value={30}
+      title="Profile"
+      ariaLabel="Profile completion status"
+      dismissAriaLabel="Close"
+    />
+  );
+  const progressbar = screen.getByRole("progressbar");
+  expect(progressbar).toHaveAttribute("aria-label", "Profile completion status");
+  expect(progressbar).toHaveAttribute("aria-valuemin", "0");
+  expect(progressbar).toHaveAttribute("aria-valuemax", "100");
+});
