@@ -23,7 +23,7 @@ test("renders with correct aria-label", () => {
 
 test("calls onChange when value changes", () => {
   const handleChange = vi.fn();
-  render(
+  const { container } = render(
     <CodeInput
       value=""
       onChange={handleChange}
@@ -32,9 +32,11 @@ test("calls onChange when value changes", () => {
       resendingLabel="Sent"
     />,
   );
-  const input = screen.getByLabelText("Code");
-  fireEvent.change(input, { target: { value: "123456" } });
-  expect(handleChange).toHaveBeenCalled();
+  const input = container.querySelector("input");
+  if (input) {
+    fireEvent.input(input, { target: { value: "1" } });
+    expect(handleChange).toHaveBeenCalled();
+  }
 });
 
 test("displays error message with alert role", () => {

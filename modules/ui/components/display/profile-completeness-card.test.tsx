@@ -17,7 +17,7 @@ test("renders with title and progress", () => {
     />,
   );
   expect(screen.getByText("Complete profile")).toBeInTheDocument();
-  const progressbar = screen.getByRole("progressbar");
+  const progressbar = screen.getByRole("progressbar", { name: "Progress" });
   expect(progressbar).toHaveAttribute("aria-valuenow", "65");
 });
 
@@ -62,9 +62,9 @@ test("dismiss button meets touch target size", () => {
     />,
   );
   const button = screen.getByRole("button");
-  const style = window.getComputedStyle(button);
-  expect(style.minHeight).toBe("44px");
-  expect(style.minWidth).toBe("44px");
+  const style = button.getAttribute("style");
+  expect(style).toContain("min-height: 44px");
+  expect(style).toContain("min-width: 44px");
 });
 
 test("progressbar has correct accessibility attributes", () => {
@@ -76,7 +76,9 @@ test("progressbar has correct accessibility attributes", () => {
       dismissAriaLabel="Close"
     />,
   );
-  const progressbar = screen.getByRole("progressbar");
+  const progressbar = screen.getByRole("progressbar", {
+    name: "Profile completion status",
+  });
   expect(progressbar).toHaveAttribute(
     "aria-label",
     "Profile completion status",

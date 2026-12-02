@@ -40,8 +40,8 @@ test("close button meets touch target size", () => {
       <div>Content</div>
     </BottomSheet>,
   );
-  const closeButton = screen.getByRole("button", { name: /close/i });
-  const style = window.getComputedStyle(closeButton);
-  expect(style.minHeight).toBe("44px");
-  expect(style.minWidth).toBe("44px");
+  const closeButton = screen.getByRole("button");
+  const style = closeButton.getAttribute("style");
+  expect(style).toContain("min-height: 44px");
+  expect(style).toContain("min-width: 44px");
 });
