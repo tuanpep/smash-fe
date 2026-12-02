@@ -6,7 +6,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   use: {
-    baseURL: "http://localhost:4202",
+    baseURL: "http://localhost:3000",
     trace: "on-first-retry",
     storageState: {
       cookies: [
@@ -32,7 +32,7 @@ export default defineConfig({
   ],
   webServer: {
     command: "bun run dev",
-    url: "http://localhost:4202",
+    url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
   },
 });

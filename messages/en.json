@@ -6,6 +6,10 @@
     "darkTheme": "Switch to dark theme",
     "skipToContent": "Skip to content"
   },
+  "Home": {
+    "title": "Feed",
+    "empty": "No content yet."
+  },
   "Release": {
     "title": "Release desk",
     "product": "Harbor",

@@ -6,6 +6,10 @@
     "darkTheme": "Chuyển sang giao diện tối",
     "skipToContent": "Chuyển đến nội dung chính"
   },
+  "Home": {
+    "title": "Bảng tin",
+    "empty": "Chưa có nội dung."
+  },
   "Release": {
     "title": "Bàn phát hành",
     "product": "Harbor",
