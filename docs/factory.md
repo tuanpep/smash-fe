@@ -80,17 +80,26 @@ Examples:
 - `feat/42-add-user-profile`
 - `feat/SMASH-123-implement-search`
 
+### Local Gates (build-first)
+
+Before a PR exists:
+
+1. **pre-commit** (husky + lint-staged): `eslint --fix` and `prettier --write` on staged files
+2. **pre-push**: `bun run check` (format, stylelint, typecheck, lint, unit tests, i18n, build). E2E stays in CI only.
+3. Open a PR only after `bun run check` passes (`bun run pr` / `scripts/open-pr.sh`).
+
 ### Cloud Agent PRs
 
 When a cloud agent creates a PR:
 
 1. The agent creates a feature branch following the naming convention
 2. The agent commits changes with descriptive messages
-3. The agent pushes the branch
-4. The agent opens a PR using the template
-5. The agent waits for CI results (all checks are blocking)
-6. The agent adds a task ledger comment with cost information
-7. A human reviews and merges
+3. The agent runs `bun run check` locally and fixes all failures
+4. The agent pushes the branch (pre-push re-runs `check`)
+5. The agent opens a PR using the template (`bun run pr` or equivalent)
+6. The agent waits for CI results (all checks are blocking; Gatekeeper waits for green CI)
+7. The agent adds a task ledger comment with cost information
+8. Gatekeeper reviews per the anti-loop policy; a human merges
 
 ### CI Requirements
 
@@ -104,15 +113,24 @@ All PRs must pass:
 - Build (Next.js)
 - E2E tests (Playwright)
 
-### Review Process
+### Review Process (anti-loop)
 
-Human reviewers check:
+- Gatekeeper reviews only when CI is green.
+- Tier S and M: one Gatekeeper pass. Tier L: two passes.
+- Later passes cover only new commits and only blocking findings.
+- Advisory findings never block merge readiness.
+- Docs, formatting, lockfile, and dependency patch-bump-only changes need only CI (no Gatekeeper review required).
+- After the pass cap, Factory Lead decides and reports (no further review loops).
+- Every cloud agent task must run `bun run check` locally and fix all failures before opening a PR.
+
+Human / Gatekeeper reviewers check:
 
 - Code quality and maintainability
 - Adherence to project conventions
 - Security implications
 - Test coverage
 - Documentation updates
+- Blocking findings only on later passes (new commits)
 
 ### Merge Process
 
