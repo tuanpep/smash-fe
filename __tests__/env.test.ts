@@ -69,31 +69,31 @@ describe("environment configuration", () => {
       expect(env.NEXT_PUBLIC_API_BASE_URL).toBe("https://api.example.com");
     });
 
-    test("rejects AUTH_SECRET with less than 32 characters", async () => {
+    test("rejects AUTH_SECRET with 31 characters", async () => {
       const env = {
         ...validProductionEnv,
-        AUTH_SECRET: "short-secret-31-chars-long!!",
+        AUTH_SECRET: "a".repeat(31),
       };
       Object.entries(env).forEach(([key, value]) => vi.stubEnv(key, value));
 
       await expect(import("../lib/env")).rejects.toThrow(/AUTH_SECRET/);
     });
 
-    test("accepts AUTH_SECRET with exactly 32 characters", async () => {
+    test("accepts AUTH_SECRET with 32 characters", async () => {
       const env = {
         ...validProductionEnv,
-        AUTH_SECRET: "exactly-32-characters-long-ok!!!",
+        AUTH_SECRET: "a".repeat(32),
       };
       Object.entries(env).forEach(([key, value]) => vi.stubEnv(key, value));
 
       const { env: loadedEnv } = await import("../lib/env");
-      expect(loadedEnv.AUTH_SECRET).toBe("exactly-32-characters-long-ok!!!");
+      expect(loadedEnv.AUTH_SECRET).toBe("a".repeat(32));
     });
 
-    test("rejects INTERNAL_HMAC_SECRET with less than 32 characters", async () => {
+    test("rejects INTERNAL_HMAC_SECRET with 31 characters", async () => {
       const env = {
         ...validProductionEnv,
-        INTERNAL_HMAC_SECRET: "short-hmac-31-chars-long!!!",
+        INTERNAL_HMAC_SECRET: "a".repeat(31),
       };
       Object.entries(env).forEach(([key, value]) => vi.stubEnv(key, value));
 
@@ -102,17 +102,15 @@ describe("environment configuration", () => {
       );
     });
 
-    test("accepts INTERNAL_HMAC_SECRET with exactly 32 characters", async () => {
+    test("accepts INTERNAL_HMAC_SECRET with 32 characters", async () => {
       const env = {
         ...validProductionEnv,
-        INTERNAL_HMAC_SECRET: "exactly-32-characters-long-ok!!!",
+        INTERNAL_HMAC_SECRET: "a".repeat(32),
       };
       Object.entries(env).forEach(([key, value]) => vi.stubEnv(key, value));
 
       const { env: loadedEnv } = await import("../lib/env");
-      expect(loadedEnv.INTERNAL_HMAC_SECRET).toBe(
-        "exactly-32-characters-long-ok!!!",
-      );
+      expect(loadedEnv.INTERNAL_HMAC_SECRET).toBe("a".repeat(32));
     });
 
     test("rejects invalid URL for NEXT_PUBLIC_API_BASE_URL", async () => {
