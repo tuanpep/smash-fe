@@ -1,6 +1,7 @@
 import {
   createTheme,
   defaultVariantColorsResolver,
+  mergeThemeOverrides,
   rem,
   type CSSVariablesResolver,
   type VariantColorsResolver,
@@ -15,6 +16,7 @@ import {
   arcoLightColors,
   type ArcoColor,
 } from "./arco-palette";
+import { levelBadge, levelOrder, semanticText } from "./smash-tokens";
 
 const fontFamily =
   'Inter, -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "noto sans", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif';
@@ -126,7 +128,7 @@ const staticVariables = {
   "--arco-duration-3": "0.3s",
 };
 
-export const arcoTheme = createTheme({
+const baseTheme = createTheme({
   colors: {
     ...arcoLightColors,
     dark: [
@@ -188,6 +190,47 @@ export const arcoTheme = createTheme({
   },
   components: arcoComponents,
 });
+
+const smashOverrides = createTheme({
+  respectReducedMotion: true,
+  defaultRadius: "sm",
+  radius: {
+    xs: rem(2),
+    sm: rem(4),
+    md: rem(8),
+    lg: rem(8),
+    xl: rem(8),
+  },
+  headings: {
+    sizes: {
+      h4: { fontSize: rem(24), lineHeight: "1.42", fontWeight: "500" },
+      h5: { fontSize: rem(20), lineHeight: "1.4", fontWeight: "500" },
+      h6: { fontSize: rem(16), lineHeight: "1.5", fontWeight: "500" },
+    },
+  },
+  other: {
+    levelBadge,
+    levelOrder,
+    semanticText,
+    touchTarget: 44,
+    controlHeightTouch: 48,
+    otpLength: 6,
+    otpResendCooldownSeconds: 60,
+    otpMaxWrongAttempts: 5,
+    levelReAskMax: 3,
+    completenessCardHideDays: 14,
+    hostEmailVisibleDays: 7,
+    guestHoldMinutes: 10,
+    guestHoldAnnounceAtSeconds: [300, 120, 60, 30],
+    guestCodeMaxAttempts: 5,
+    lateCancelCutoffMinutes: 120,
+    defaultNamePrefix: "Player",
+    defaultNameSuffixLength: 4,
+    sheetMaxHeight: "92dvh",
+  },
+});
+
+export const arcoTheme = mergeThemeOverrides(baseTheme, smashOverrides);
 
 function tone(name: string, index: number) {
   return `var(--mantine-color-${name}-${index})`;
@@ -359,3 +402,42 @@ export const arcoCssVariablesResolver: CSSVariablesResolver = () => ({
     "--arco-tooltip-bg": "var(--arco-popup)",
   },
 });
+
+function levelVariables() {
+  return Object.fromEntries(
+    Object.entries(levelBadge).flatMap(([id, { bg, fg, border }]) => [
+      [`--smash-level-${id}-bg`, bg],
+      [`--smash-level-${id}-fg`, fg],
+      [`--smash-level-${id}-bd`, border],
+    ]),
+  );
+}
+
+export const smashCssVariablesResolver: CSSVariablesResolver = (theme) => {
+  const arcoVars = arcoCssVariablesResolver(theme);
+
+  return {
+    variables: {
+      ...arcoVars.variables,
+      "--smash-control-height-touch": "48px",
+      "--smash-touch-target": "44px",
+      "--smash-radius-control": "4px",
+      "--smash-radius-card": "8px",
+      "--smash-sheet-radius": "8px 8px 0 0",
+      "--smash-input-font-size-touch": "16px",
+    },
+    light: {
+      ...arcoVars.light,
+      "--smash-input-border": "var(--mantine-color-gray-5)",
+      "--mantine-color-dimmed": semanticText.dimmed,
+      "--mantine-color-placeholder": semanticText.dimmed,
+      "--mantine-color-error": semanticText.error,
+      "--mantine-color-success": semanticText.success,
+      "--smash-warning-text": semanticText.warning,
+      "--smash-primary-hover": "var(--mantine-color-arcoblue-6)",
+      "--smash-focus-ring": "2px solid var(--mantine-color-arcoblue-5)",
+      ...levelVariables(),
+    },
+    dark: arcoVars.dark,
+  };
+};
