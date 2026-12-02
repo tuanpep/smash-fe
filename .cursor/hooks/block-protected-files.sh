@@ -7,7 +7,7 @@
 input=$(cat)
 
 # Extract tool name first to check if this is a Write/Delete operation
-tool=$(echo "$input" | jq -r '.tool // empty' 2>/dev/null)
+tool=$(echo "$input" | jq -r '.tool_name // .tool // empty' 2>/dev/null)
 
 # If jq fails or is missing, fail closed with deny
 if [ $? -ne 0 ]; then
@@ -24,9 +24,10 @@ if [ $? -ne 0 ]; then
   exit 2
 fi
 
-# If this is a Write or Delete operation but no path found, deny
-if [[ "$tool" == "Write" ]] || [[ "$tool" == "Delete" ]]; then
-  if [ -z "$file_path" ]; then
+# If no path was found in any location, deny Write/Delete operations
+if [ -z "$file_path" ]; then
+  # Only deny if this is a Write or Delete operation
+  if [[ "$tool" == "Write" ]] || [[ "$tool" == "Delete" ]]; then
     printf '{"permission":"deny","user_message":"Hook error: no file path in Write/Delete","agent_message":"Write or Delete operation has no file path."}\n'
     exit 2
   fi
