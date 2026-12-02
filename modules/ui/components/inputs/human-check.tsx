@@ -60,7 +60,11 @@ export function HumanCheck({
         </Group>
       )}
       {(state === "failed" || state === "expired") && onRetry && (
-        <Button variant="outline" onClick={onRetry} size="sm">
+        <Button
+          variant="outline"
+          onClick={onRetry}
+          style={{ minHeight: "var(--smash-control-height-touch)" }}
+        >
           {retryLabel}
         </Button>
       )}

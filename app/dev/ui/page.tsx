@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Container, Stack, Title } from "@mantine/core";
+import { Button, Group, Stack, Title, Container } from "@mantine/core";
 import { notFound } from "next/navigation";
 import { useState } from "react";
 
@@ -14,11 +14,23 @@ import type { LevelId } from "@/modules/ui/theme/smash-tokens";
 import type { HumanCheckState } from "@/modules/ui/components/inputs/human-check";
 import classes from "./page.module.css";
 
+const humanStatusText: Record<HumanCheckState, string> = {
+  idle: "Please verify you are human",
+  checking: "Checking…",
+  passed: "Verification passed",
+  failed: "Human check failed — try again",
+  expired: "Human check expired — try again",
+  unavailable: "Verification unavailable",
+};
+
 export default function DevUIPage() {
   const [sheetOpened, setSheetOpened] = useState(false);
   const [level, setLevel] = useState<LevelId | null>("tb");
   const [code, setCode] = useState("");
+  const [codeError, setCodeError] = useState<string | undefined>();
   const [humanState, setHumanState] = useState<HumanCheckState>("idle");
+  const [humanRequired, setHumanRequired] = useState(false);
+  const [humanError, setHumanError] = useState<string | undefined>();
 
   if (process.env.NODE_ENV === "production") {
     notFound();
@@ -34,6 +46,15 @@ export default function DevUIPage() {
     k: "K",
     kPlus: "K+",
     pro: "Pro",
+  };
+
+  const setHuman = (
+    state: HumanCheckState,
+    options?: { required?: boolean; error?: string },
+  ) => {
+    setHumanState(state);
+    setHumanRequired(options?.required ?? false);
+    setHumanError(options?.error);
   };
 
   return (
@@ -77,35 +98,104 @@ export default function DevUIPage() {
           <LevelPicker value={level} onChange={setLevel} labels={levelLabels} />
         </Stack>
 
-        <Stack gap="sm">
+        <Stack gap="sm" data-testid="code-input-section">
           <Title order={3}>Code Input</Title>
           <CodeInput
             value={code}
             onChange={setCode}
+            error={codeError}
             onResend={() => console.log("Resend")}
             resendLabel="Resend code"
             resendingLabel="Code sent"
-            ariaLabel="Verification code digit"
+            digitLabelTemplate="digit {n} of {total}"
             resendCooldownSeconds={60}
           />
+          <Group gap="xs">
+            <Button
+              variant="outline"
+              className={classes.button}
+              data-testid="code-input-show-error"
+              onClick={() => setCodeError("Invalid verification code")}
+            >
+              Show code error
+            </Button>
+            <Button
+              variant="outline"
+              className={classes.button}
+              data-testid="code-input-clear-error"
+              onClick={() => setCodeError(undefined)}
+            >
+              Clear code error
+            </Button>
+          </Group>
         </Stack>
 
-        <Stack gap="sm">
+        <Stack gap="sm" data-testid="human-check-section">
           <Title order={3}>Human Check</Title>
           <HumanCheck
             state={humanState}
-            required={true}
-            statusText="Please verify you are human"
+            required={humanRequired}
+            statusText={humanStatusText[humanState]}
+            error={humanError}
+            onRetry={() => setHuman("idle")}
             retryLabel="Retry verification"
             signInText="Or sign in to join"
             signInHref="/auth/signin"
           />
-          <Button
-            onClick={() => setHumanState("checking")}
-            className={classes.button}
-          >
-            Simulate checking
-          </Button>
+          <Group gap="xs">
+            <Button
+              variant="outline"
+              className={classes.button}
+              data-testid="human-check-idle"
+              onClick={() => setHuman("idle")}
+            >
+              Idle
+            </Button>
+            <Button
+              variant="outline"
+              className={classes.button}
+              data-testid="human-check-checking"
+              onClick={() => setHuman("checking")}
+            >
+              Checking
+            </Button>
+            <Button
+              variant="outline"
+              className={classes.button}
+              data-testid="human-check-passed"
+              onClick={() => setHuman("passed")}
+            >
+              Passed
+            </Button>
+            <Button
+              variant="outline"
+              className={classes.button}
+              data-testid="human-check-failed"
+              onClick={() =>
+                setHuman("failed", { error: "Verification failed" })
+              }
+            >
+              Failed
+            </Button>
+            <Button
+              variant="outline"
+              className={classes.button}
+              data-testid="human-check-expired"
+              onClick={() =>
+                setHuman("expired", { error: "Verification expired" })
+              }
+            >
+              Expired
+            </Button>
+            <Button
+              variant="outline"
+              className={classes.button}
+              data-testid="human-check-required"
+              onClick={() => setHuman("idle", { required: true })}
+            >
+              Required
+            </Button>
+          </Group>
         </Stack>
 
         <Stack gap="sm">
@@ -123,8 +213,10 @@ export default function DevUIPage() {
         <Stack gap="sm">
           <Title order={3}>Bottom Sheet</Title>
           <Button
-            onClick={() => setSheetOpened(true)}
+            variant="outline"
             className={classes.button}
+            onClick={() => setSheetOpened(true)}
+            data-testid="open-bottom-sheet"
           >
             Open Bottom Sheet
           </Button>
@@ -135,7 +227,9 @@ export default function DevUIPage() {
           >
             <Stack gap="md">
               <p>This is a bottom sheet on mobile, modal on desktop.</p>
-              <Button onClick={() => setSheetOpened(false)}>Close</Button>
+              <Button variant="outline" onClick={() => setSheetOpened(false)}>
+                Close
+              </Button>
             </Stack>
           </BottomSheet>
         </Stack>
