@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import en from "../messages/en.json";
 import vi from "../messages/vi.json";
 
 test("displays home page placeholder", async ({ page }) => {
@@ -8,15 +9,26 @@ test("displays home page placeholder", async ({ page }) => {
     page.getByRole("heading", { name: vi.Home.title }),
   ).toBeVisible();
   await expect(page.getByText(vi.Home.empty)).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("link", { name: vi.App.skipToContent }),
+  ).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("main")).toBeFocused();
 });
 
-test("home page uses Vietnamese by default", async ({ page }) => {
+test("switches to English", async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("combobox", { name: vi.App.language }).click();
+  await page
+    .getByRole("listbox", { name: vi.App.language })
+    .getByRole("option", { name: "English" })
+    .click();
   await expect(
-    page.getByRole("heading", { name: vi.Home.title }),
+    page.getByRole("heading", { name: en.Home.title }),
   ).toBeVisible();
-  await expect(page.getByText(vi.Home.empty)).toBeVisible();
-  await expect(page.locator("html")).toHaveAttribute("lang", "vi");
+  await expect(page.getByText(en.Home.empty)).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });
 
 test("home page is narrow on mobile", async ({ page }) => {

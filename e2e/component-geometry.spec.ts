@@ -46,3 +46,19 @@ test("content renders in correct order", async ({ page }) => {
   expect(textBox).toBeTruthy();
   expect(headingBox!.y).toBeLessThan(textBox!.y);
 });
+
+test("header controls maintain consistent height", async ({ page }) => {
+  await page.goto("/");
+  const language = page.getByRole("combobox", { name: messages.App.language });
+  const toggle = page.getByRole("button", { name: messages.App.darkTheme });
+
+  await expect(language).toBeVisible();
+  await expect(toggle).toBeVisible();
+
+  const languageBox = await language.boundingBox();
+  const toggleBox = await toggle.boundingBox();
+
+  expect(languageBox).toBeTruthy();
+  expect(toggleBox).toBeTruthy();
+  expect(Math.abs(languageBox!.y - toggleBox!.y)).toBeLessThan(5);
+});
