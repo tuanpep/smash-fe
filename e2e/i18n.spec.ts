@@ -1,5 +1,13 @@
 import { expect, test } from "@playwright/test";
 
+test("defaults to Vietnamese locale", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "vi");
+  await expect(page.getByRole("combobox", { name: "Ngôn ngữ" })).toHaveValue(
+    "Tiếng Việt",
+  );
+});
+
 test("persists locale in cookie after reload", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("combobox", { name: "Ngôn ngữ" }).click();
