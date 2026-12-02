@@ -1,19 +1,27 @@
 "use client";
 
-import { Badge, useMantineTheme } from "@mantine/core";
+import { Badge } from "@mantine/core";
 import type { LevelId } from "../../theme/smash-tokens";
 
 export interface LevelBadgeProps {
   level: LevelId;
   label: string;
+  "data-testid"?: string;
 }
 
-export function LevelBadge({ level, label }: LevelBadgeProps) {
-  const theme = useMantineTheme();
-  const { color } = theme.other.levelBadge[level];
-
+export function LevelBadge({ level, label, "data-testid": dataTestId }: LevelBadgeProps) {
   return (
-    <Badge color={color} variant="light">
+    <Badge
+      variant="light"
+      data-testid={dataTestId}
+      style={{
+        backgroundColor: `var(--smash-level-${level}-bg)`,
+        color: `var(--smash-level-${level}-fg)`,
+        borderColor: `var(--smash-level-${level}-bd)`,
+        borderWidth: "1px",
+        borderStyle: "solid",
+      }}
+    >
       {label}
     </Badge>
   );
