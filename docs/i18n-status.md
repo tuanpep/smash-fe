@@ -26,6 +26,7 @@ All newly imported namespaces contain provisional Vietnamese translations:
 ### Validation
 
 A translation validation script (`bun run i18n:check`) ensures:
+
 - Key parity between Vietnamese and English
 - Matching ICU MessageFormat variables
 - No empty values
