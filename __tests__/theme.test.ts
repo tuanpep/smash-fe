@@ -95,3 +95,46 @@ test("theme.other includes all required tokens", () => {
   expect(arcoTheme.other?.defaultNameSuffixLength).toBe(4);
   expect(arcoTheme.other?.sheetMaxHeight).toBe("92dvh");
 });
+
+test("smashCssVariablesResolver includes smash-specific tokens", () => {
+  const { smashCssVariablesResolver } = require("@/modules/ui/theme/arco-theme");
+  const resolved = smashCssVariablesResolver(arcoTheme);
+  
+  expect(resolved.variables).toBeDefined();
+  expect(resolved.variables["--smash-control-height-touch"]).toBe("48px");
+  expect(resolved.variables["--smash-touch-target"]).toBe("44px");
+  expect(resolved.variables["--smash-radius-control"]).toBe("4px");
+  expect(resolved.variables["--smash-radius-card"]).toBe("8px");
+  expect(resolved.variables["--smash-sheet-radius"]).toBe("8px 8px 0 0");
+  expect(resolved.variables["--smash-input-font-size-touch"]).toBe("16px");
+  
+  expect(resolved.light).toBeDefined();
+  expect(resolved.light["--smash-input-border"]).toBe("var(--mantine-color-gray-5)");
+  expect(resolved.light["--smash-primary-hover"]).toBe("var(--mantine-color-arcoblue-6)");
+  expect(resolved.light["--smash-focus-ring"]).toBe("2px solid var(--mantine-color-arcoblue-5)");
+  expect(resolved.light["--smash-level-newbie-bg"]).toBe(levelBadge.newbie.bg);
+  expect(resolved.light["--smash-level-newbie-fg"]).toBe(levelBadge.newbie.fg);
+  expect(resolved.light["--smash-level-newbie-bd"]).toBe(levelBadge.newbie.border);
+});
+
+test("Arco color palette includes all required colors", () => {
+  const { arcoLightColors } = require("@/modules/ui/theme/arco-palette");
+  
+  expect(arcoLightColors.arcoblue).toBeDefined();
+  expect(arcoLightColors.red).toBeDefined();
+  expect(arcoLightColors.orange).toBeDefined();
+  expect(arcoLightColors.gold).toBeDefined();
+  expect(arcoLightColors.lime).toBeDefined();
+  expect(arcoLightColors.green).toBeDefined();
+  expect(arcoLightColors.cyan).toBeDefined();
+  expect(arcoLightColors.blue).toBeDefined();
+  expect(arcoLightColors.purple).toBeDefined();
+  expect(arcoLightColors.magenta).toBeDefined();
+  expect(arcoLightColors.gray).toBeDefined();
+});
+
+test("Arco theme applies correct component defaults", () => {
+  expect(arcoTheme.components?.Button?.defaultProps?.size).toBe("md");
+  expect(arcoTheme.components?.Input?.defaultProps?.size).toBe("md");
+  expect(arcoTheme.components?.Checkbox?.defaultProps?.radius).toBe("xs");
+});
