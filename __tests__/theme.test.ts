@@ -6,6 +6,36 @@ import {
   semanticText,
 } from "@/modules/ui/theme/smash-tokens";
 import { arcoTheme } from "@/modules/ui/theme/arco-theme";
+import {
+  ARCO_ACTIVE_SHADE,
+  ARCO_HOVER_SHADE,
+  arcoLightColors,
+} from "@/modules/ui/theme/arco-palette";
+
+function relativeLuminance(hex: string) {
+  const channels = hex
+    .replace("#", "")
+    .match(/.{2}/g)!
+    .map((part) => {
+      const value = Number.parseInt(part, 16) / 255;
+      return value <= 0.03928
+        ? value / 12.92
+        : ((value + 0.055) / 1.055) ** 2.4;
+    });
+  return 0.2126 * channels[0]! + 0.7152 * channels[1]! + 0.0722 * channels[2]!;
+}
+
+function contrastRatio(foreground: string, background: string) {
+  const lighter = Math.max(
+    relativeLuminance(foreground),
+    relativeLuminance(background),
+  );
+  const darker = Math.min(
+    relativeLuminance(foreground),
+    relativeLuminance(background),
+  );
+  return (lighter + 0.05) / (darker + 0.05);
+}
 
 test("levelBadge tokens match design spec", () => {
   expect(levelBadge).toEqual({
@@ -115,7 +145,10 @@ test("smashCssVariablesResolver includes smash-specific tokens", async () => {
     "var(--mantine-color-gray-5)",
   );
   expect(resolved.light["--smash-primary-hover"]).toBe(
-    "var(--mantine-color-arcoblue-6)",
+    `var(--mantine-color-arcoblue-${ARCO_HOVER_SHADE})`,
+  );
+  expect(resolved.light["--smash-primary-active"]).toBe(
+    `var(--mantine-color-arcoblue-${ARCO_ACTIVE_SHADE})`,
   );
   expect(resolved.light["--smash-focus-ring"]).toBe(
     "2px solid var(--mantine-color-arcoblue-5)",
@@ -127,9 +160,18 @@ test("smashCssVariablesResolver includes smash-specific tokens", async () => {
   );
 });
 
-test("Arco color palette includes all required colors", async () => {
-  const { arcoLightColors } = await import("@/modules/ui/theme/arco-palette");
+test("primary hover and active shades differ and meet WCAG AA contrast on white", () => {
+  expect(ARCO_HOVER_SHADE).not.toBe(ARCO_ACTIVE_SHADE);
 
+  const hover = arcoLightColors.arcoblue[ARCO_HOVER_SHADE];
+  const active = arcoLightColors.arcoblue[ARCO_ACTIVE_SHADE];
+
+  expect(hover).not.toBe(active);
+  expect(contrastRatio("#ffffff", hover)).toBeGreaterThanOrEqual(4.5);
+  expect(contrastRatio("#ffffff", active)).toBeGreaterThanOrEqual(4.5);
+});
+
+test("Arco color palette includes all required colors", () => {
   expect(arcoLightColors.arcoblue).toBeDefined();
   expect(arcoLightColors.red).toBeDefined();
   expect(arcoLightColors.orange).toBeDefined();

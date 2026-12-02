@@ -1,14 +1,19 @@
 .pin-input {
+  /* Beat Mantine varsResolver inline --pin-input-size (default sm). */
+  --pin-input-size: 52px !important;
+
+  /* Input height token otherwise wins (arco md = 32px) over pin-input-size. */
   & :global(input) {
-    width: 52px !important;
-    height: 52px !important;
+    --input-height: var(--pin-input-size);
+
+    width: var(--pin-input-size);
+    height: var(--pin-input-size);
+    min-height: var(--pin-input-size);
   }
 
   @media (width <= 48rem) {
     & :global(input) {
-      width: 52px !important;
-      height: 52px !important;
-      font-size: var(--smash-input-font-size-touch) !important;
+      font-size: var(--smash-input-font-size-touch);
     }
   }
 }

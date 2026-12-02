@@ -15,6 +15,8 @@ test("shared UI components meet touch target size requirements at 390px", async 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/dev/ui");
   await page.getByTestId("human-check-required").click();
+  await page.getByTestId("open-bottom-sheet").click();
+  await expect(page.getByTestId("bottom-sheet-close")).toBeVisible();
 
   const interactiveElements = page.locator(
     'button:not([aria-label="Open Next.js Dev Tools"]), a[href], input, select, textarea, [role="button"], [role="link"], [role="radio"]',
@@ -45,6 +47,47 @@ test("shared UI components meet touch target size requirements at 390px", async 
     `Interactive elements below 44px: ${failedElements.join(", ")}`,
   ).toEqual([]);
 });
+
+for (const width of [390, 360] as const) {
+  test(`CodeInput cells do not overlap and clear the resend button at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/dev/ui");
+
+    const section = page.getByTestId("code-input-section");
+    await section.scrollIntoViewIfNeeded();
+
+    const cells = section.locator('input[aria-label^="digit "]');
+    const count = await cells.count();
+    expect(count).toBeGreaterThan(0);
+    expect(count).toBe(6);
+
+    const boxes = [];
+    for (let i = 0; i < count; i++) {
+      const cell = cells.nth(i);
+      await expect(cell).toBeVisible();
+      const box = await cell.boundingBox();
+      expect(box).not.toBeNull();
+      boxes.push(box!);
+    }
+
+    for (let i = 0; i < boxes.length - 1; i++) {
+      const gap = boxes[i + 1]!.x - (boxes[i]!.x + boxes[i]!.width);
+      expect(gap, `gap between cell ${i} and ${i + 1}`).toBeGreaterThanOrEqual(
+        0,
+      );
+    }
+
+    const lastCellBottom = Math.max(...boxes.map((box) => box.y + box.height));
+    const resend = page.getByTestId("code-input-resend");
+    await resend.scrollIntoViewIfNeeded();
+    await expect(resend).toBeVisible();
+    const resendBox = await resend.boundingBox();
+    expect(resendBox).not.toBeNull();
+    expect(resendBox!.y).toBeGreaterThanOrEqual(lastCellBottom);
+  });
+}
 
 test("level badges meet WCAG AA contrast ratio (4.5:1) for all 9 levels", async ({
   page,

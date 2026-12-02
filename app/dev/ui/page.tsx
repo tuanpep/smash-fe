@@ -227,7 +227,12 @@ export default function DevUIPage() {
           >
             <Stack gap="md">
               <p>This is a bottom sheet on mobile, modal on desktop.</p>
-              <Button variant="outline" onClick={() => setSheetOpened(false)}>
+              <Button
+                variant="outline"
+                className={classes.button}
+                data-testid="bottom-sheet-close"
+                onClick={() => setSheetOpened(false)}
+              >
                 Close
               </Button>
             </Stack>

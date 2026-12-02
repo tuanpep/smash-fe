@@ -57,17 +57,16 @@ export function CodeInput({
         value={value}
         onChange={onChange}
         length={OTP_LENGTH}
+        gap="xs"
         oneTimeCode
         type="number"
         inputMode="numeric"
         error={!!error}
         className={classes["pin-input"]}
-        styles={{
-          input: {
-            width: "52px",
-            height: "52px",
-          },
-        }}
+        data-testid="code-input-pins"
+        vars={() => ({
+          root: { "--pin-input-size": "52px" },
+        })}
         getInputProps={(index) => ({
           "aria-label": formatDigitLabel(
             digitLabelTemplate,
@@ -94,6 +93,7 @@ export function CodeInput({
             onClick={handleResend}
             disabled={cooldown > 0}
             className={classes.button}
+            data-testid="code-input-resend"
           >
             {cooldown > 0 ? (
               <span role="timer" aria-live="off">

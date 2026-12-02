@@ -30,7 +30,7 @@
     [data-disabled],
     [data-loading]
   ) {
-  background-color: var(--arco-filled-active);
+  background-color: var(--smash-primary-active);
 }
 
 .button[data-variant="outline"]:hover:not(:disabled, [data-disabled]) {
