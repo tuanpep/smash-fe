@@ -24,3 +24,7 @@
 .terms {
   text-align: center;
 }
+
+.terms-link {
+  text-decoration: underline;
+}

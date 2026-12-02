@@ -114,12 +114,16 @@ export function WelcomeScreen({
         <Text size="sm" c="dimmed" className={classes.terms}>
           {t.rich("terms", {
             terms: (chunks) => (
-              <Anchor href="/terms" size="sm">
+              <Anchor href="/terms" size="sm" className={classes["terms-link"]}>
                 {chunks}
               </Anchor>
             ),
             privacy: (chunks) => (
-              <Anchor href="/privacy" size="sm">
+              <Anchor
+                href="/privacy"
+                size="sm"
+                className={classes["terms-link"]}
+              >
                 {chunks}
               </Anchor>
             ),

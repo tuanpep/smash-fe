@@ -194,6 +194,7 @@ export function CodeScreen({
             component="button"
             type="button"
             size="sm"
+            className={classes["change-email"]}
             onClick={() => router.push(welcomeHref())}
             data-testid="auth-change-email"
           >
@@ -232,7 +233,11 @@ export function CodeScreen({
         </div>
 
         {resentFlash && status.kind === "idle" && (
-          <Text size="sm" c="teal" data-testid="auth-code-resent">
+          <Text
+            size="sm"
+            style={{ color: "var(--mantine-color-success)" }}
+            data-testid="auth-code-resent"
+          >
             {t("resent")}
           </Text>
         )}
