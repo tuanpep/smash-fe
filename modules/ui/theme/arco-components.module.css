@@ -17,6 +17,14 @@
   background-color: var(--arco-fill-4);
 }
 
+.button[data-variant="filled"]:hover:not(
+    :disabled,
+    [data-disabled],
+    [data-loading]
+  ) {
+  background-color: var(--smash-primary-hover);
+}
+
 .button[data-variant="filled"]:active:not(
     :disabled,
     [data-disabled],
@@ -57,7 +65,7 @@
 
 .input-wrapper[data-variant="default"] {
   --input-bg: var(--arco-fill-2);
-  --input-bd: transparent;
+  --input-bd: var(--smash-input-border);
   --input-bd-focus: var(--mantine-primary-color-filled);
 }
 
@@ -83,6 +91,8 @@
 .input-wrapper[data-variant="default"]
   .input:not(:disabled, [data-disabled]):focus-within {
   background-color: var(--arco-surface);
+  outline: var(--smash-focus-ring);
+  outline-offset: 1px;
 }
 
 .checkbox {
