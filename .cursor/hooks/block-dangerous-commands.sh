@@ -146,18 +146,18 @@ if [[ "$command" =~ git[[:space:]] ]]; then
     
     # Check if destination contains main or dev (after origin, HEAD:, or +)
     # Match exact branch names: main, dev (not fix-main, main-backup, etc.)
-    if [[ "$normalized_cmd" =~ (origin[[:space:]]+|origin/|HEAD:|\+)(main|dev)([[:space:]]|$) ]] || \
-       [[ "$normalized_cmd" =~ [[:space:]](main|dev)([[:space:]]|$) ]]; then
+    if [[ "$normalized_cmd" =~ (origin[[:space:]]+|origin/|HEAD:|\+)(main|master|dev)([[:space:]]|$) ]] || \
+       [[ "$normalized_cmd" =~ [[:space:]](main|master|dev)([[:space:]]|$) ]]; then
       # Ensure it's not a substring (e.g., fix-main)
-      if [[ "$normalized_cmd" =~ (^|[[:space:]])origin[[:space:]]+(main|dev)([[:space:]]|$) ]] || \
-         [[ "$normalized_cmd" =~ (HEAD:|origin/|\+)(main|dev)([[:space:]]|$) ]] || \
-         [[ "$normalized_cmd" =~ [[:space:]](main|dev)$ ]]; then
+      if [[ "$normalized_cmd" =~ (^|[[:space:]])origin[[:space:]]+(main|master|dev)([[:space:]]|$) ]] || \
+         [[ "$normalized_cmd" =~ (HEAD:|origin/|\+)(main|master|dev)([[:space:]]|$) ]] || \
+         [[ "$normalized_cmd" =~ [[:space:]](main|master|dev)$ ]]; then
         targets_protected=true
       fi
     fi
     
     # Deny if force pushing to protected branches, deleting protected branches, or bare force push
-    if ($has_force && $targets_protected) || ($has_delete && [[ "$normalized_cmd" =~ (main|dev) ]]) || $bare_force; then
+    if ($has_force && $targets_protected) || ($has_delete && [[ "$normalized_cmd" =~ (main|master|dev) ]]) || $bare_force; then
       jq -n \
         --arg cmd "$command" \
         '{
