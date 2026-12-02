@@ -9,6 +9,8 @@ export interface BottomSheetProps {
   onClose: () => void;
   title: ReactNode;
   children: ReactNode;
+  /** Accessible name for the built-in close control (required for axe button-name). */
+  closeLabel: string;
 }
 
 export function BottomSheet({
@@ -16,9 +18,11 @@ export function BottomSheet({
   onClose,
   title,
   children,
+  closeLabel,
 }: BottomSheetProps) {
   const theme = useMantineTheme();
   const isMobile = useMediaQuery(`(max-width: ${theme.breakpoints.sm})`);
+  const closeButtonProps = { "aria-label": closeLabel };
 
   if (isMobile) {
     return (
@@ -30,6 +34,7 @@ export function BottomSheet({
         trapFocus
         returnFocus
         closeOnEscape
+        closeButtonProps={closeButtonProps}
         styles={{
           body: {
             maxHeight: theme.other.sheetMaxHeight,
@@ -58,6 +63,7 @@ export function BottomSheet({
       trapFocus
       returnFocus
       closeOnEscape
+      closeButtonProps={closeButtonProps}
       styles={{
         body: {
           maxHeight: theme.other.sheetMaxHeight,
