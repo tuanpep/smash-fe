@@ -1,0 +1,278 @@
+.button {
+  --button-height-xs: calc(1.5rem * var(--mantine-scale));
+  --button-height-sm: calc(1.75rem * var(--mantine-scale));
+  --button-height-md: calc(2rem * var(--mantine-scale));
+  --button-height-lg: calc(2.25rem * var(--mantine-scale));
+  --button-height-xl: calc(2.5rem * var(--mantine-scale));
+  --button-padding-x-xs: calc(0.6875rem * var(--mantine-scale));
+  --button-padding-x-sm: calc(0.9375rem * var(--mantine-scale));
+  --button-padding-x-md: calc(0.9375rem * var(--mantine-scale));
+  --button-padding-x-lg: calc(1.1875rem * var(--mantine-scale));
+  --button-padding-x-xl: calc(1.1875rem * var(--mantine-scale));
+
+  font-weight: 400;
+}
+
+.button[data-variant="default"]:active:not(:disabled, [data-disabled]) {
+  background-color: var(--arco-fill-4);
+}
+
+.button[data-variant="filled"]:active:not(
+    :disabled,
+    [data-disabled],
+    [data-loading]
+  ) {
+  background-color: var(--arco-filled-active);
+}
+
+.button[data-variant="outline"]:hover:not(:disabled, [data-disabled]) {
+  color: var(--arco-hover-color);
+  border-color: var(--arco-hover-color);
+}
+
+.button[data-variant="outline"]:active:not(:disabled, [data-disabled]) {
+  color: var(--arco-filled-active);
+  border-color: var(--arco-filled-active);
+}
+
+.action-icon[data-variant="filled"]:active:not(:disabled, [data-disabled]) {
+  background-color: var(--arco-filled-active);
+}
+
+.action-icon {
+  --ai-size-xs: calc(1.5rem * var(--mantine-scale));
+  --ai-size-sm: calc(1.75rem * var(--mantine-scale));
+  --ai-size-md: calc(2rem * var(--mantine-scale));
+  --ai-size-lg: calc(2.25rem * var(--mantine-scale));
+  --ai-size-xl: calc(2.5rem * var(--mantine-scale));
+}
+
+.input-wrapper {
+  --input-height-xs: calc(1.5rem * var(--mantine-scale));
+  --input-height-sm: calc(1.75rem * var(--mantine-scale));
+  --input-height-md: calc(2rem * var(--mantine-scale));
+  --input-height-lg: calc(2.25rem * var(--mantine-scale));
+  --input-height-xl: calc(2.5rem * var(--mantine-scale));
+}
+
+.input-wrapper[data-variant="default"] {
+  --input-bg: var(--arco-fill-2);
+  --input-bd: transparent;
+  --input-bd-focus: var(--mantine-primary-color-filled);
+}
+
+.input-wrapper[data-variant="default"][data-error] {
+  --input-bd: var(--mantine-color-error);
+  --input-bd-focus: var(--mantine-color-error);
+}
+
+.input-wrapper[data-variant="default"][data-success]:not([data-error]) {
+  --input-bd: var(--mantine-color-success);
+  --input-bd-focus: var(--mantine-color-success);
+}
+
+@media (hover: hover) {
+  .input-wrapper[data-variant="default"]
+    .input:not(:disabled, [data-disabled], :focus, :focus-within):hover {
+    background-color: var(--arco-fill-3);
+  }
+}
+
+.input-wrapper[data-variant="default"]
+  .input:not(:disabled, [data-disabled]):focus,
+.input-wrapper[data-variant="default"]
+  .input:not(:disabled, [data-disabled]):focus-within {
+  background-color: var(--arco-surface);
+}
+
+.checkbox {
+  --checkbox-size-xs: calc(0.75rem * var(--mantine-scale));
+  --checkbox-size-sm: calc(0.875rem * var(--mantine-scale));
+  --checkbox-size-md: calc(1rem * var(--mantine-scale));
+  --choice-size: var(--checkbox-size);
+}
+
+.radio {
+  --radio-size-xs: calc(0.75rem * var(--mantine-scale));
+  --radio-size-sm: calc(0.875rem * var(--mantine-scale));
+  --radio-size-md: calc(1rem * var(--mantine-scale));
+  --radio-icon-size-sm: calc(0.375rem * var(--mantine-scale));
+  --choice-size: var(--radio-size);
+}
+
+.choice-inner {
+  flex-shrink: 0;
+}
+
+.choice-body:has(> div > label) > .choice-inner {
+  margin-block-start: max(
+    0px,
+    calc((var(--label-lh) - var(--choice-size)) / 2)
+  );
+}
+
+.choice:not(:checked, :disabled, [data-indeterminate]) {
+  background-color: var(--arco-surface);
+  border-color: var(--mantine-color-dimmed);
+}
+
+.switch {
+  --switch-width-xs: calc(1.75rem * var(--mantine-scale));
+  --switch-width-sm: calc(2.5rem * var(--mantine-scale));
+  --switch-height-sm: calc(1.5rem * var(--mantine-scale));
+  --switch-thumb-size-sm: calc(1rem * var(--mantine-scale));
+  --label-lh-sm: var(--switch-height-sm);
+}
+
+.switch input:not(:checked, :disabled) + .track {
+  --switch-bg: var(--arco-fill-4);
+
+  border-color: var(--mantine-color-dimmed);
+}
+
+.segmented {
+  background-color: var(--arco-fill-2);
+}
+
+.dropdown {
+  background-color: var(--arco-popup);
+  border-color: var(--arco-border);
+}
+
+.select-dropdown {
+  --combobox-padding: calc(0.25rem * var(--mantine-scale));
+
+  background-color: var(--arco-popup);
+  border-color: var(--arco-border);
+  padding-inline: 0;
+}
+
+.option {
+  min-height: calc(2.25rem * var(--mantine-scale));
+  padding: calc(0.25rem * var(--mantine-scale))
+    calc(0.75rem * var(--mantine-scale));
+  border-radius: 0;
+  font-size: var(--mantine-font-size-md);
+  font-weight: 400;
+  color: var(--mantine-color-text);
+  align-items: center;
+  align-content: center;
+}
+
+.option[data-combobox-active],
+.option[aria-selected="true"] {
+  font-weight: 500;
+}
+
+.option[data-combobox-selected]:not(
+    [aria-disabled="true"],
+    [data-combobox-disabled]
+  ) {
+  background-color: var(--arco-fill-2);
+}
+
+@media (hover: hover) {
+  .option:not([aria-disabled="true"], [data-combobox-disabled]):hover {
+    background-color: var(--arco-fill-2);
+  }
+}
+
+.option[aria-disabled="true"],
+.option[data-combobox-disabled] {
+  color: var(--mantine-color-disabled-color);
+  opacity: 1;
+}
+
+.select-empty,
+.select-group-label {
+  color: var(--mantine-color-dimmed);
+  padding-inline: calc(0.75rem * var(--mantine-scale));
+}
+
+.select-group-label {
+  font-size: var(--mantine-font-size-xs);
+}
+
+.select-chevron {
+  --combobox-chevron-color: var(--arco-text-secondary);
+}
+
+.select-chevron path {
+  d: path("M3.75 5.75 7.5 9.5l3.75-3.75 1 1L7.5 11.5 2.75 6.75Z");
+}
+
+.select-input[data-variant="default"]:where(
+    [aria-expanded="true"],
+    [data-expanded],
+    :has([aria-expanded="true"])
+  ):not(:disabled, [data-disabled]) {
+  --input-bd: var(--input-bd-focus);
+
+  background-color: var(--arco-surface);
+}
+
+.select-pill {
+  --pill-height-xs: calc(1rem * var(--mantine-scale));
+  --pill-height-sm: calc(1.125rem * var(--mantine-scale));
+  --pill-height-md: calc(1.25rem * var(--mantine-scale));
+  --pill-height-lg: calc(1.5rem * var(--mantine-scale));
+
+  background-color: var(--arco-fill-3);
+  color: var(--mantine-color-text);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.menu-item,
+.tab,
+.nav-link {
+  font-weight: 400;
+}
+
+.tabs[data-variant="default"] .tab[data-active] {
+  color: var(--tabs-color);
+  font-weight: 500;
+}
+
+.tooltip {
+  --tooltip-bg: var(--arco-tooltip-bg);
+  --tooltip-color: var(--arco-tooltip-text);
+}
+
+.overlay {
+  --overlay-bg: var(--arco-mask);
+}
+
+.surface,
+.shell-section {
+  background-color: var(--arco-surface);
+}
+
+.surface {
+  --paper-border-color: var(--arco-border);
+}
+
+.table {
+  --table-hover-color: var(--arco-fill-1);
+  --table-striped-color: var(--arco-fill-1);
+  --table-border-color: var(--arco-border);
+
+  background-color: var(--arco-surface);
+}
+
+.table-head {
+  background-color: var(--arco-fill-2);
+}
+
+.table-head th,
+.alert-title {
+  font-weight: 500;
+}
+
+.pagination-control:not([data-active]) {
+  border-color: transparent;
+}
+
+.badge {
+  font-weight: 400;
+  text-transform: none;
+}
