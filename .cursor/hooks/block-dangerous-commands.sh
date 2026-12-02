@@ -26,8 +26,13 @@ fi
 check_dangerous_rm() {
   local cmd="$1"
   
-  # Strip common prefixes: sudo, command, env, /bin/, /usr/bin/, etc.
-  cmd=$(echo "$cmd" | sed -E 's/^(sudo|command|env|\/bin\/|\/usr\/bin\/|\/sbin\/|\/usr\/sbin\/)[[:space:]]+//')
+  # Strip common prefixes: sudo, command, env VAR=val, /bin/, /usr/bin/, etc.
+  # Handle env with variable assignments like "FOO=1 rm"
+  cmd=$(echo "$cmd" | sed -E 's/^(sudo|command|env)[[:space:]]+//')
+  cmd=$(echo "$cmd" | sed -E 's/^[A-Z_][A-Z0-9_]*=[^[:space:]]+[[:space:]]+//')
+  
+  # Strip leading absolute path from command (e.g., /bin/rm -> rm, /usr/bin/rm -> rm)
+  cmd=$(echo "$cmd" | sed -E 's#^(/[^[:space:]]*/)?rm#rm#')
   
   # Check if this is an rm command
   if [[ ! "$cmd" =~ ^rm[[:space:]] ]]; then
@@ -46,17 +51,18 @@ check_dangerous_rm() {
     has_f_flag=true
   fi
   
-  # Only proceed if both flags are present
-  if ! $has_r_flag || ! $has_f_flag; then
+  # Only proceed if both flags are present (or just -r with dangerous targets)
+  if ! $has_r_flag; then
     return 1
   fi
   
-  # Check for dangerous targets: /, /*, ~, ~/, $HOME, $HOME/, ., .., .*, *
+  # Check for dangerous targets: /, /*, ~, ~/, $HOME, $HOME/, ., .., .*, *, ./ (cwd root)
   if [[ "$cmd" =~ (^|[[:space:]])/(\*)?([[:space:]]|$) ]] || \
      [[ "$cmd" =~ (^|[[:space:]])~(/)?([[:space:]]|$) ]] || \
      [[ "$cmd" =~ (^|[[:space:]])\$HOME(/)?([[:space:]]|$) ]] || \
      [[ "$cmd" =~ (^|[[:space:]])\.\.?(\*)?([[:space:]]|$) ]] || \
-     [[ "$cmd" =~ (^|[[:space:]])\*([[:space:]]|$) ]]; then
+     [[ "$cmd" =~ (^|[[:space:]])\*([[:space:]]|$) ]] || \
+     [[ "$cmd" =~ (^|[[:space:]])\./([[:space:]]|$) ]]; then
     return 0  # Dangerous rm found
   fi
   
@@ -81,6 +87,25 @@ if [[ "$command" =~ (bash|sh)[[:space:]]+-c[[:space:]]+[\"\']([^\"\']+)[\"\'] ]]
       }'
     exit 2
   fi
+  
+  # Also split the inner command on && || ; |
+  IFS=$'\n' read -rd '' -a inner_segments < <(echo "$inner_cmd" | sed -E 's/(&&|\|\||;|\|)/\n/g') || true
+  for segment in "${inner_segments[@]}"; do
+    segment=$(echo "$segment" | xargs)  # Trim whitespace
+    if [ -n "$segment" ]; then
+      if check_dangerous_rm "$segment"; then
+        jq -n \
+          --arg cmd "$original_command" \
+          '{
+            "continue": false,
+            "permission": "deny",
+            "user_message": "Command blocked: Dangerous rm -rf detected.",
+            "agent_message": ("The command \"" + $cmd + "\" contains \"rm -rf\" with a dangerous path that could delete the repository or critical directories. This command is blocked.")
+          }'
+        exit 2
+      fi
+    fi
+  done
 fi
 
 # Split on &&, ||, ;, | and newlines
@@ -104,35 +129,67 @@ for segment in "${segments[@]}"; do
   fi
 done
 
-# Block force push to main or protected branches
-# Match: git push with -f, --force*, or +refspec targeting main/master
-if [[ "$command" =~ git[[:space:]]+push ]]; then
-  has_force=false
-  targets_protected_branch=false
+# Block force push to main/dev or delete push to main/dev
+# Match: git push with -f, --force*, or +refspec, or --delete, or :branch targeting main/dev
+if [[ "$command" =~ git[[:space:]] ]]; then
+  # Normalize: handle "git -C ." or "git -C /path"
+  normalized_cmd=$(echo "$command" | sed -E 's/git[[:space:]]+-C[[:space:]]+[^[:space:]]+[[:space:]]+/git /')
   
-  # Check for force flags: -f, --force*, or +refspec
-  if [[ "$command" =~ (^|[[:space:]])(-f|--force[^[:space:]]*)([[:space:]]|$) ]] || \
-     [[ "$command" =~ (^|[[:space:]])\+[^[:space:]]+ ]]; then
-    has_force=true
-  fi
-  
-  # Check if destination contains main or master (after origin, HEAD:, or +)
-  # Match: origin main, origin/main, HEAD:main, +main, etc.
-  if [[ "$command" =~ (origin[[:space:]]+|origin/|HEAD:|^\+).*[[:space:]]*(main|master)([[:space:]]|$) ]] || \
-     [[ "$command" =~ [[:space:]]+(main|master)[[:space:]]*$ ]]; then
-    targets_protected_branch=true
-  fi
-  
-  if $has_force && $targets_protected_branch; then
-    jq -n \
-      --arg cmd "$command" \
-      '{
-        "continue": false,
-        "permission": "deny",
-        "user_message": "Command blocked: Force push to protected branch detected.",
-        "agent_message": ("The command \"" + $cmd + "\" attempts to force push to a protected branch (main/master). This is forbidden. Use regular push or create a new branch instead.")
-      }'
-    exit 2
+  if [[ "$normalized_cmd" =~ git[[:space:]]+push ]]; then
+    has_force=false
+    has_delete=false
+    targets_protected=false
+    bare_force=false
+    
+    # Check for force flags: -f, --force*, -fu, -fv, -uf, --mirror, or +refspec
+    if [[ "$normalized_cmd" =~ (^|[[:space:]])(-f|-fu|-fv|-uf|--force[^[:space:]]*|--mirror)([[:space:]]|$) ]] || \
+       [[ "$normalized_cmd" =~ (^|[[:space:]])\+[^[:space:]]+ ]]; then
+      has_force=true
+    fi
+    
+    # Check for delete operations: --delete or :branch
+    if [[ "$normalized_cmd" =~ (^|[[:space:]])--delete([[:space:]]|$) ]] || \
+       [[ "$normalized_cmd" =~ (^|[[:space:]]):(refs/heads/)?main([[:space:]]|$) ]] || \
+       [[ "$normalized_cmd" =~ (^|[[:space:]]):(refs/heads/)?dev([[:space:]]|$) ]]; then
+      has_delete=true
+    fi
+    
+    # Check for bare "git push --force" or "git push -f" without branch specification
+    if $has_force; then
+      # Count words after "push" - if only 1-2 (flags), it's bare force push
+      words_after_push=$(echo "$normalized_cmd" | sed -E 's/.*git[[:space:]]+push[[:space:]]+//' | wc -w)
+      if [ "$words_after_push" -le 2 ]; then
+        # Could be "git push -f" or "git push --force origin" (remote without branch)
+        if [[ ! "$normalized_cmd" =~ git[[:space:]]+push[[:space:]]+(-f|-fu|-fv|-uf|--force[^[:space:]]*)[[:space:]]+origin[[:space:]]+[a-zA-Z0-9/_-]+ ]]; then
+          bare_force=true
+        fi
+      fi
+    fi
+    
+    # Check if destination contains main or dev (after origin, HEAD:, or +)
+    # Match exact branch names: main, dev (not fix-main, main-backup, etc.)
+    if [[ "$normalized_cmd" =~ (origin[[:space:]]+|origin/|HEAD:|\+)(refs/heads/)?(main|master|dev)([[:space:]]|$) ]] || \
+       [[ "$normalized_cmd" =~ [[:space:]](main|master|dev)([[:space:]]|$) ]]; then
+      # Ensure it's not a substring (e.g., fix-main)
+      if [[ "$normalized_cmd" =~ (^|[[:space:]])origin[[:space:]]+(refs/heads/)?(main|master|dev)([[:space:]]|$) ]] || \
+         [[ "$normalized_cmd" =~ (HEAD:|origin/|\+)(refs/heads/)?(main|master|dev)([[:space:]]|$) ]] || \
+         [[ "$normalized_cmd" =~ [[:space:]](main|master|dev)$ ]]; then
+        targets_protected=true
+      fi
+    fi
+    
+    # Deny if force pushing to protected branches, deleting protected branches, or bare force push
+    if ($has_force && $targets_protected) || ($has_delete && [[ "$normalized_cmd" =~ (main|master|dev) ]]) || $bare_force; then
+      jq -n \
+        --arg cmd "$command" \
+        '{
+          "continue": false,
+          "permission": "deny",
+          "user_message": "Command blocked: Force push to protected branch detected.",
+          "agent_message": ("The command \"" + $cmd + "\" attempts to force push to a protected branch (main/dev), delete a protected branch, or perform a bare force push. This is forbidden. Use regular push or create a new branch instead.")
+        }'
+      exit 2
+    fi
   fi
 fi
 
