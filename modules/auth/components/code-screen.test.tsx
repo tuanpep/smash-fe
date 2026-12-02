@@ -16,21 +16,24 @@ import { createFakeAuthClient } from "../client";
 
 import { CodeScreen } from "./code-screen";
 
+const push = vi.fn();
+
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
+  useRouter: () => ({ push, replace: vi.fn(), back: vi.fn() }),
 }));
 
 afterEach(() => {
   cleanup();
+  push.mockReset();
 });
 
 function renderCode(
   client = createFakeAuthClient({
     verifyDelayMs: 80,
-    resendDelayMs: 0,
+    sendDelayMs: 0,
     defaultResendCooldownSeconds: 45,
   }),
-  options: { email?: string; cooldown?: number } = {},
+  options: { email?: string; cooldown?: number; next?: string | null } = {},
 ) {
   return render(
     <NextIntlClientProvider locale="en" messages={en}>
@@ -38,6 +41,7 @@ function renderCode(
         <CodeScreen
           email={options.email ?? "ok@example.com"}
           initialCooldownSeconds={options.cooldown ?? 0}
+          next={options.next ?? null}
         />
       </AuthClientProvider>
     </NextIntlClientProvider>,
@@ -45,7 +49,7 @@ function renderCode(
 }
 
 function getPinInputs() {
-  const pin = screen.getByTestId("auth-code-pin");
+  const pin = screen.getByTestId("code-input-pins");
   return within(pin).getAllByRole("textbox");
 }
 
@@ -77,7 +81,7 @@ describe("CodeScreen", () => {
     renderCode(createFakeAuthClient({ verifyDelayMs: 0 }));
     typeCode("111111");
     expect(
-      await screen.findByText(/Incorrect code\. 2 attempts left\./),
+      await screen.findByText(/Incorrect code\. 4 attempts left\./),
     ).toBeTruthy();
     await waitFor(() => {
       const inputs = getPinInputs();
@@ -88,11 +92,26 @@ describe("CodeScreen", () => {
     });
   });
 
-  test("verifying then success", async () => {
-    renderCode(createFakeAuthClient({ verifyDelayMs: 100 }));
+  test("verifying then success resumes sanitized next", async () => {
+    renderCode(createFakeAuthClient({ verifyDelayMs: 100 }), {
+      next: "/me/matches",
+    });
     typeCode("000000");
     expect(await screen.findByText(en.Auth.code.verifying)).toBeTruthy();
     expect(await screen.findByText(en.Auth.code.verified)).toBeTruthy();
+    await waitFor(() => {
+      expect(push).toHaveBeenCalledWith("/me/matches");
+    });
+  });
+
+  test("unsafe next falls back to / after success", async () => {
+    renderCode(createFakeAuthClient({ verifyDelayMs: 0 }), {
+      next: "https://evil.example",
+    });
+    typeCode("000000");
+    await waitFor(() => {
+      expect(push).toHaveBeenCalledWith("/");
+    });
   });
 
   test("expired keeps Google, Facebook, and use a different email", async () => {
@@ -114,11 +133,11 @@ describe("CodeScreen", () => {
   });
 
   test("resend-limited keeps recovery actions", async () => {
-    renderCode(createFakeAuthClient({ verifyDelayMs: 0, resendDelayMs: 0 }), {
+    renderCode(createFakeAuthClient({ verifyDelayMs: 0, sendDelayMs: 0 }), {
       email: "resend-limit@example.com",
       cooldown: 0,
     });
-    fireEvent.click(screen.getByTestId("auth-code-resend"));
+    fireEvent.click(screen.getByTestId("code-input-resend"));
     expect(await screen.findByText(/Too many codes sent/)).toBeTruthy();
     expect(screen.getByTestId("auth-google")).toBeTruthy();
     expect(screen.getByTestId("auth-facebook")).toBeTruthy();
@@ -128,12 +147,12 @@ describe("CodeScreen", () => {
   test("resend applies cooldown from API response", async () => {
     renderCode(
       createFakeAuthClient({
-        resendDelayMs: 0,
+        sendDelayMs: 0,
         defaultResendCooldownSeconds: 45,
       }),
       { cooldown: 0 },
     );
-    fireEvent.click(screen.getByTestId("auth-code-resend"));
+    fireEvent.click(screen.getByTestId("code-input-resend"));
     await waitFor(() => {
       expect(screen.getByRole("timer").textContent).toMatch(/45/);
     });

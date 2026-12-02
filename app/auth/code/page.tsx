@@ -5,6 +5,7 @@ import { Suspense } from "react";
 
 import { CodeScreen } from "@/modules/auth/components/code-screen";
 import { validateEmail } from "@/modules/auth/lib/email";
+import { sanitizeNextPath } from "@/modules/auth/lib/next-path";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Auth.code");
@@ -14,12 +15,18 @@ export async function generateMetadata(): Promise<Metadata> {
 async function CodePageContent({
   searchParams,
 }: {
-  searchParams: Promise<{ email?: string; cooldown?: string }>;
+  searchParams: Promise<{
+    email?: string;
+    cooldown?: string;
+    next?: string;
+  }>;
 }) {
   const params = await searchParams;
   const email = params.email?.trim() ?? "";
+  const next = sanitizeNextPath(params.next);
   if (validateEmail(email) !== "ok") {
-    redirect("/auth");
+    const query = next ? `?next=${encodeURIComponent(next)}` : "";
+    redirect(`/auth${query}`);
   }
 
   const cooldownRaw = Number(params.cooldown ?? "0");
@@ -31,6 +38,7 @@ async function CodePageContent({
     <CodeScreen
       email={email.toLowerCase()}
       initialCooldownSeconds={initialCooldownSeconds}
+      next={params.next ?? null}
     />
   );
 }
@@ -38,7 +46,11 @@ async function CodePageContent({
 export default function AuthCodePage({
   searchParams,
 }: {
-  searchParams: Promise<{ email?: string; cooldown?: string }>;
+  searchParams: Promise<{
+    email?: string;
+    cooldown?: string;
+    next?: string;
+  }>;
 }) {
   return (
     <Suspense fallback={null}>

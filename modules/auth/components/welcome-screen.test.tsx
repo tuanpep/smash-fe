@@ -26,11 +26,12 @@ function renderWelcome(
     sendDelayMs: 50,
     defaultResendCooldownSeconds: 45,
   }),
+  next: string | null = null,
 ) {
   return render(
     <NextIntlClientProvider locale="en" messages={en}>
       <AuthClientProvider client={client}>
-        <WelcomeScreen />
+        <WelcomeScreen next={next} />
       </AuthClientProvider>
     </NextIntlClientProvider>,
   );
@@ -57,12 +58,13 @@ describe("WelcomeScreen", () => {
     expect(await screen.findByText(en.Auth.welcome.emailInvalid)).toBeTruthy();
   });
 
-  test("sending state then navigates with cooldown from API", async () => {
+  test("sending state then navigates with cooldown from API and sanitized next", async () => {
     renderWelcome(
       createFakeAuthClient({
         sendDelayMs: 200,
         defaultResendCooldownSeconds: 45,
       }),
+      "/me/matches",
     );
     fireEvent.change(screen.getByTestId("auth-email"), {
       target: { value: "ok@example.com" },
@@ -72,8 +74,27 @@ describe("WelcomeScreen", () => {
     await waitFor(() => {
       expect(push).toHaveBeenCalledWith(
         expect.stringMatching(
-          /\/auth\/code\?email=ok%40example\.com&cooldown=45/,
+          /\/auth\/code\?email=ok%40example\.com&cooldown=45&next=%2Fme%2Fmatches/,
         ),
+      );
+    });
+  });
+
+  test("drops unsafe next instead of forwarding it", async () => {
+    renderWelcome(
+      createFakeAuthClient({
+        sendDelayMs: 0,
+        defaultResendCooldownSeconds: 45,
+      }),
+      "https://evil.example",
+    );
+    fireEvent.change(screen.getByTestId("auth-email"), {
+      target: { value: "ok@example.com" },
+    });
+    fireEvent.click(screen.getByTestId("auth-send-code"));
+    await waitFor(() => {
+      expect(push).toHaveBeenCalledWith(
+        "/auth/code?email=ok%40example.com&cooldown=45",
       );
     });
   });

@@ -11,34 +11,24 @@ import {
 
 export interface ProfileCompletenessCardProps {
   value: number;
-  title?: string;
+  title: string;
   description?: string;
-  ariaLabel?: string;
+  ariaLabel: string;
   onDismiss?: () => void;
-  dismissAriaLabel?: string;
+  dismissAriaLabel: string;
 }
 
 export function ProfileCompletenessCard({
   value,
-  title = "Complete your profile",
+  title,
   description,
-  ariaLabel = "Profile completion progress",
+  ariaLabel,
   onDismiss,
-  dismissAriaLabel = "Dismiss",
+  dismissAriaLabel,
 }: ProfileCompletenessCardProps) {
   return (
     <Paper withBorder p="md" pos="relative">
-      {onDismiss && (
-        <CloseButton
-          aria-label={dismissAriaLabel}
-          onClick={onDismiss}
-          pos="absolute"
-          top="md"
-          right="md"
-          style={{ minHeight: 44, minWidth: 44 }}
-        />
-      )}
-      <Stack gap="sm">
+      <Stack gap="sm" pr={onDismiss ? 36 : 0}>
         <Title order={6}>{title}</Title>
         {description && (
           <Text size="sm" c="dimmed">
@@ -54,6 +44,16 @@ export function ProfileCompletenessCard({
           role="progressbar"
         />
       </Stack>
+      {onDismiss && (
+        <CloseButton
+          aria-label={dismissAriaLabel}
+          onClick={onDismiss}
+          pos="absolute"
+          top={8}
+          right={8}
+          style={{ minHeight: 44, minWidth: 44 }}
+        />
+      )}
     </Paper>
   );
 }

@@ -349,7 +349,8 @@ export const arcoDarkColors = dark;
 
 export type ArcoColor = keyof typeof light;
 
-// color-6 is the default step, color-5 is hover, color-7 is pressed.
+// color-6 is the default step. Hover/active use darker steps so white label
+// text on filled controls keeps >= 4.5:1 contrast (Arco color-5 is too light).
 export const ARCO_SHADE = 5;
-export const ARCO_HOVER_SHADE = 4;
-export const ARCO_ACTIVE_SHADE = 6;
+export const ARCO_HOVER_SHADE = 6;
+export const ARCO_ACTIVE_SHADE = 7;

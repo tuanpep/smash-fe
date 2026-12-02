@@ -15,7 +15,7 @@ async function useEnglish(page: Page) {
 }
 
 async function fillPin(page: Page, code: string) {
-  const first = page.getByTestId("auth-code-pin").locator("input").first();
+  const first = page.getByTestId("code-input-pins").locator("input").first();
   await expect(first).toBeVisible();
   await first.click();
   await first.pressSequentially(code, { delay: 20 });
@@ -73,7 +73,7 @@ test.describe("auth UI screens 01 and 02", () => {
 
   test("code: PinInput autocomplete and inputmode", async ({ page }) => {
     await page.goto("/auth/code?email=ok%40example.com&cooldown=45");
-    const inputs = page.getByTestId("auth-code-pin").locator("input");
+    const inputs = page.getByTestId("code-input-pins").locator("input");
     await expect(inputs).toHaveCount(6);
     for (let i = 0; i < 6; i += 1) {
       await expect(inputs.nth(i)).toHaveAttribute(
@@ -91,9 +91,9 @@ test.describe("auth UI screens 01 and 02", () => {
     await page.goto("/auth/code?email=ok%40example.com&cooldown=0");
     await fillPin(page, "111111");
     await expect(
-      page.getByText(/Incorrect code\. 2 attempts left\./),
+      page.getByText(/Incorrect code\. 4 attempts left\./),
     ).toBeVisible();
-    const inputs = page.getByTestId("auth-code-pin").locator("input");
+    const inputs = page.getByTestId("code-input-pins").locator("input");
     for (let i = 0; i < 6; i += 1) {
       await expect(inputs.nth(i)).toHaveValue("");
     }
@@ -131,7 +131,7 @@ test.describe("auth UI screens 01 and 02", () => {
     page,
   }) => {
     await page.goto("/auth/code?email=resend-limit%40example.com&cooldown=0");
-    await page.getByTestId("auth-code-resend").click();
+    await page.getByTestId("code-input-resend").click();
     await expect(page.getByText(/Too many codes sent/)).toBeVisible();
     await expect(page.getByTestId("auth-use-other-email")).toBeVisible();
     await expect(page.getByTestId("auth-google")).toBeVisible();
@@ -142,7 +142,7 @@ test.describe("auth UI screens 01 and 02", () => {
     page,
   }) => {
     await page.goto("/auth/code?email=ok%40example.com&cooldown=0");
-    await page.getByTestId("auth-code-resend").click();
+    await page.getByTestId("code-input-resend").click();
     await expect(page.getByRole("timer")).toContainText("45");
   });
 

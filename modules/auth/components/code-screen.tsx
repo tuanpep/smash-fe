@@ -7,12 +7,17 @@ import { useEffect, useRef, useState } from "react";
 
 import { CodeInput } from "@/modules/ui/components/inputs/code-input";
 
+import { resumeAfterSignIn } from "../client";
 import { useAuthClient } from "../auth-client-context";
 import { formatRetryTime } from "../lib/format-retry-time";
+import { sanitizeNextPath } from "../lib/next-path";
 
 import { AuthShell } from "./auth-shell";
 import { SocialButtons } from "./social-buttons";
 import classes from "./code-screen.module.css";
+
+/** Dev Turnstile bypass token accepted by the fake auth client. */
+const DEV_TURNSTILE_TOKEN = "dev-turnstile";
 
 type CodeStatus =
   | { kind: "idle" }
@@ -27,14 +32,17 @@ type CodeStatus =
 export function CodeScreen({
   email,
   initialCooldownSeconds,
+  next: rawNext = null,
 }: {
   email: string;
   initialCooldownSeconds: number;
+  next?: string | null;
 }) {
   const t = useTranslations("Auth.code");
   const tCommon = useTranslations("Common");
   const client = useAuthClient();
   const router = useRouter();
+  const next = sanitizeNextPath(rawNext);
 
   const [code, setCode] = useState("");
   const [pinKey, setPinKey] = useState(0);
@@ -87,20 +95,39 @@ export function CodeScreen({
     }
   })();
 
+  function welcomeHref() {
+    const params = new URLSearchParams();
+    if (next) params.set("next", next);
+    const query = params.toString();
+    return query ? `/auth?${query}` : "/auth";
+  }
+
   async function verify(nextCode: string) {
     if (verifyingRef.current || nextCode.length !== 6) return;
     verifyingRef.current = true;
     setStatus({ kind: "verifying" });
     try {
-      const result = await client.verifyCode({ email, code: nextCode });
+      const result = await client.verifyEmailCode({
+        email,
+        code: nextCode,
+      });
       if (result.ok) {
         setStatus({ kind: "success" });
+        // Let the verified state paint before resuming `next`.
+        window.setTimeout(() => {
+          resumeAfterSignIn(rawNext, (path) => {
+            router.push(path);
+          });
+        }, 400);
         return;
       }
-      if (result.error === "wrong") {
+      if (result.error === "wrong_code") {
         setCode("");
         setPinKey((key) => key + 1);
-        setStatus({ kind: "wrong", attemptsLeft: result.attemptsLeft });
+        setStatus({
+          kind: "wrong",
+          attemptsLeft: result.attemptsLeft ?? 0,
+        });
         return;
       }
       if (result.error === "expired") {
@@ -110,7 +137,7 @@ export function CodeScreen({
       if (result.error === "locked") {
         setStatus({
           kind: "locked",
-          retryAfterSeconds: result.retryAfterSeconds,
+          retryAfterSeconds: result.retryAfterSeconds ?? 120,
         });
         return;
       }
@@ -126,19 +153,22 @@ export function CodeScreen({
     if (cooldownSeconds > 0 || status.kind === "verifying") return;
     setResentFlash(false);
     try {
-      const result = await client.resendCode({ email });
+      const result = await client.sendEmailCode({
+        email,
+        turnstileToken: DEV_TURNSTILE_TOKEN,
+      });
       if (!result.ok) {
         if (result.error === "resend_limited") {
           setStatus({
             kind: "resend_limited",
-            retryAfterSeconds: result.retryAfterSeconds,
+            retryAfterSeconds: result.retryAfterSeconds ?? 180,
           });
           return;
         }
         setStatus({ kind: "network_error" });
         return;
       }
-      setCooldownSeconds(result.resendCooldownSeconds);
+      setCooldownSeconds(result.resendAvailableInSeconds);
       setCode("");
       setPinKey((key) => key + 1);
       setStatus({ kind: "idle" });
@@ -164,7 +194,7 @@ export function CodeScreen({
             component="button"
             type="button"
             size="sm"
-            onClick={() => router.push("/auth")}
+            onClick={() => router.push(welcomeHref())}
             data-testid="auth-change-email"
           >
             {t("changeEmail")}
@@ -192,11 +222,11 @@ export function CodeScreen({
               void handleResend();
             }}
             resendLabel={t("resend")}
-            resendCooldownLabel={(seconds) => t("resendIn", { seconds })}
+            resendingLabel={t("resend")}
+            digitLabelTemplate={t("digitLabel", { n: "{n}", total: "{total}" })}
             cooldownSeconds={cooldownSeconds}
             disabled={pinDisabled}
             autoFocus
-            groupLabel={t("groupLabel")}
             showResend={!terminal || status.kind === "expired"}
           />
         </div>
@@ -229,16 +259,20 @@ export function CodeScreen({
             <Text size="sm" ta="center">
               {t.rich("orSocial", {
                 google: (chunks) => (
-                  <Anchor href={client.getGoogleAuthUrl()}>{chunks}</Anchor>
+                  <Anchor href={client.getGoogleAuthUrl(rawNext)}>
+                    {chunks}
+                  </Anchor>
                 ),
                 facebook: (chunks) => (
-                  <Anchor href={client.getFacebookAuthUrl()}>{chunks}</Anchor>
+                  <Anchor href={client.getFacebookAuthUrl(rawNext)}>
+                    {chunks}
+                  </Anchor>
                 ),
               })}
             </Text>
-            <SocialButtons />
+            <SocialButtons next={rawNext} />
             <Anchor
-              href="/auth"
+              href={welcomeHref()}
               ta="center"
               size="sm"
               className={classes["other-email"]}

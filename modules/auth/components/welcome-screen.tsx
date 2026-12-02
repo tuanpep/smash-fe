@@ -8,10 +8,14 @@ import { useRef, useState, type FormEvent } from "react";
 import { useAuthClient } from "../auth-client-context";
 import { normalizeEmail, validateEmail } from "../lib/email";
 import { formatRetryTime } from "../lib/format-retry-time";
+import { sanitizeNextPath } from "../lib/next-path";
 
 import { AuthShell } from "./auth-shell";
 import { SocialButtons } from "./social-buttons";
 import classes from "./welcome-screen.module.css";
+
+/** Dev Turnstile bypass token accepted by the fake auth client. */
+const DEV_TURNSTILE_TOKEN = "dev-turnstile";
 
 type WelcomeError =
   | { kind: "required" }
@@ -19,12 +23,17 @@ type WelcomeError =
   | { kind: "rate_limited"; retryAfterSeconds: number }
   | { kind: "network_error" };
 
-export function WelcomeScreen() {
+export function WelcomeScreen({
+  next: rawNext = null,
+}: {
+  next?: string | null;
+}) {
   const t = useTranslations("Auth.welcome");
   const tCommon = useTranslations("Common");
   const client = useAuthClient();
   const router = useRouter();
   const emailRef = useRef<HTMLInputElement>(null);
+  const next = sanitizeNextPath(rawNext);
 
   const [email, setEmail] = useState("");
   const [sending, setSending] = useState(false);
@@ -65,13 +74,18 @@ export function WelcomeScreen() {
     setError(null);
     setSending(true);
     try {
-      const result = await client.sendCode({ email: normalizeEmail(email) });
+      const result = await client.sendEmailCode({
+        email: normalizeEmail(email),
+        turnstileToken: DEV_TURNSTILE_TOKEN,
+      });
       if (!result.ok) {
         if (result.error === "rate_limited") {
           setError({
             kind: "rate_limited",
-            retryAfterSeconds: result.retryAfterSeconds,
+            retryAfterSeconds: result.retryAfterSeconds ?? 90,
           });
+        } else if (result.error === "invalid_email") {
+          setError({ kind: "invalid" });
         } else {
           setError({ kind: "network_error" });
         }
@@ -80,8 +94,11 @@ export function WelcomeScreen() {
 
       const params = new URLSearchParams({
         email: normalizeEmail(email),
-        cooldown: String(result.resendCooldownSeconds),
+        cooldown: String(result.resendAvailableInSeconds),
       });
+      if (next) {
+        params.set("next", next);
+      }
       router.push(`/auth/code?${params.toString()}`);
     } catch {
       setError({ kind: "network_error" });
@@ -145,7 +162,7 @@ export function WelcomeScreen() {
             {tCommon("or")}
           </Text>
 
-          <SocialButtons disabled={sending} />
+          <SocialButtons disabled={sending} next={rawNext} />
 
           <Anchor
             href="/"

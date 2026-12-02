@@ -1,45 +1,110 @@
+import {
+  initialsFromDisplayName,
+  resolveDisplayName,
+} from "@/modules/auth/lib/display-name";
+import {
+  pendingActionFromNext,
+  resumePendingAction,
+  type PendingNavigateAction,
+} from "@/modules/auth/lib/next-path";
+
+export type AuthSocialProvider = "google" | "facebook";
+
+export type AuthUser = {
+  id: string;
+  email: string | null;
+  emailVerified: boolean;
+  /** Never derived from an email local-part. */
+  displayName: string;
+  /** Derived from displayName only. */
+  initials: string;
+  isAnonymous: boolean;
+  isActive: boolean;
+};
+
+export type AuthSession = {
+  user: AuthUser;
+  expiresAt: string;
+};
+
+export type SendEmailCodeInput = {
+  email: string;
+  turnstileToken: string;
+};
+
+export type SendEmailCodeResult =
+  | { ok: true; resendAvailableInSeconds: number }
+  | {
+      ok: false;
+      error:
+        | "rate_limited"
+        | "captcha_failed"
+        | "invalid_email"
+        | "network_error"
+        | "resend_limited";
+      retryAfterSeconds?: number;
+    };
+
+export type VerifyEmailCodeInput = {
+  email: string;
+  code: string;
+};
+
+export type VerifyEmailCodeResult =
+  | { ok: true; session: AuthSession }
+  | {
+      ok: false;
+      error: "wrong_code" | "expired" | "locked" | "network_error";
+      attemptsLeft?: number;
+      retryAfterSeconds?: number;
+    };
+
+export type SocialSignInInput = {
+  provider: AuthSocialProvider;
+  /** Raw `next` query value; sanitized before use as callback path. */
+  next?: string | null;
+};
+
+export type SocialSignInResult =
+  | { ok: true; redirectUrl: string }
+  | {
+      ok: false;
+      error: "cancelled" | "provider_error" | "no_email";
+    };
+
 /**
- * Typed auth client surface for the email-code + social sign-in flow.
- * smash-api / Better Auth is not wired yet — screens call this interface only.
+ * Small typed surface the UI talks to. Better Auth / smash-api adapters
+ * will implement this later; tests use {@link createFakeAuthClient}.
  */
+export type AuthClient = {
+  getSession(): Promise<AuthSession | null>;
+  sendEmailCode(input: SendEmailCodeInput): Promise<SendEmailCodeResult>;
+  verifyEmailCode(input: VerifyEmailCodeInput): Promise<VerifyEmailCodeResult>;
+  signInWithSocial(input: SocialSignInInput): Promise<SocialSignInResult>;
+  signOut(): Promise<void>;
+  /** Absolute or path URL for Google OAuth start (sanitizes `next`). */
+  getGoogleAuthUrl(next?: string | null): string;
+  /** Absolute or path URL for Facebook OAuth start (sanitizes `next`). */
+  getFacebookAuthUrl(next?: string | null): string;
+};
 
-export type SendCodeResult =
-  | { ok: true; resendCooldownSeconds: number }
-  | { ok: false; error: "rate_limited"; retryAfterSeconds: number }
-  | { ok: false; error: "network_error" };
-
-export type VerifyCodeResult =
-  | { ok: true }
-  | { ok: false; error: "wrong"; attemptsLeft: number }
-  | { ok: false; error: "expired" }
-  | { ok: false; error: "locked"; retryAfterSeconds: number }
-  | { ok: false; error: "network_error" };
-
-export type ResendCodeResult =
-  | { ok: true; resendCooldownSeconds: number }
-  | { ok: false; error: "resend_limited"; retryAfterSeconds: number }
-  | { ok: false; error: "network_error" };
-
-export interface AuthClient {
-  sendCode(input: { email: string }): Promise<SendCodeResult>;
-  verifyCode(input: { email: string; code: string }): Promise<VerifyCodeResult>;
-  resendCode(input: { email: string }): Promise<ResendCodeResult>;
-  /** Absolute or path URL for Google OAuth start. */
-  getGoogleAuthUrl(): string;
-  /** Absolute or path URL for Facebook OAuth start. */
-  getFacebookAuthUrl(): string;
-}
-
-export type AuthClientOverrides = {
+export type FakeAuthClientOptions = {
+  session?: AuthSession | null;
+  /** Fixed OTP accepted by verifyEmailCode (default "123456"). */
+  acceptCode?: string;
+  /** Max wrong attempts before lock (default 5). */
+  maxWrongAttempts?: number;
   sendDelayMs?: number;
   verifyDelayMs?: number;
-  resendDelayMs?: number;
+  /** Default resend cooldown returned by a successful send (default 45). */
   defaultResendCooldownSeconds?: number;
-  sendCode?: AuthClient["sendCode"];
-  verifyCode?: AuthClient["verifyCode"];
-  resendCode?: AuthClient["resendCode"];
-  getGoogleAuthUrl?: AuthClient["getGoogleAuthUrl"];
-  getFacebookAuthUrl?: AuthClient["getFacebookAuthUrl"];
+};
+
+export type FakeAuthClient = AuthClient & {
+  /** Test helper: force the in-memory session. */
+  setSession(session: AuthSession | null): void;
+  /** Test helper: last social sign-in request. */
+  lastSocialSignIn: SocialSignInInput | null;
 };
 
 function delay(ms: number): Promise<void> {
@@ -53,96 +118,172 @@ function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
+function buildUser(
+  partial: Partial<AuthUser> & Pick<AuthUser, "id">,
+): AuthUser {
+  const email = partial.email ?? null;
+  const displayName = resolveDisplayName({
+    name: partial.displayName,
+    email,
+    seed: partial.id,
+  });
+  return {
+    id: partial.id,
+    email,
+    emailVerified: partial.emailVerified ?? Boolean(email),
+    displayName,
+    initials: initialsFromDisplayName(displayName),
+    isAnonymous: partial.isAnonymous ?? false,
+    isActive: partial.isActive ?? true,
+  };
+}
+
+function socialRedirectUrl(
+  provider: AuthSocialProvider,
+  next: string | null | undefined,
+): string {
+  const action = pendingActionFromNext(next);
+  return `/api/auth/fake/${provider}?callbackURL=${encodeURIComponent(action.path)}`;
+}
+
 /**
- * Deterministic fake adapter for unit and e2e tests until smash-api exists.
+ * In-memory adapter for unit tests and UI development until Better Auth exists.
  *
- * Email local-parts (before @) that steer send/resend:
- * - `rate` → rate_limited (retryAfterSeconds 90)
+ * Email local-parts that steer send:
+ * - `rate` → rate_limited
  * - `network` → network_error
- * - `resend-limit` → send ok; resend → resend_limited
- * - anything else → send/resend ok
+ * - `resend-limit` → resend_limited after the first successful send
  *
- * Codes for verify:
+ * Codes for verify (in addition to `acceptCode`, default 123456):
  * - `000000` → success
- * - `111111` → wrong (attemptsLeft decrements from 3)
+ * - `111111` → wrong_code
  * - `222222` → expired
- * - `333333` → locked (retryAfterSeconds 120)
- * - anything else → wrong
+ * - `333333` → locked
  */
 export function createFakeAuthClient(
-  overrides: AuthClientOverrides = {},
-): AuthClient {
-  const attemptsLeftByEmail = new Map<string, number>();
-  const sendDelayMs = overrides.sendDelayMs ?? 400;
-  const verifyDelayMs = overrides.verifyDelayMs ?? 400;
-  const resendDelayMs = overrides.resendDelayMs ?? 300;
+  options: FakeAuthClientOptions = {},
+): FakeAuthClient {
+  let session: AuthSession | null = options.session ?? null;
+  const acceptCode = options.acceptCode ?? "123456";
+  const maxWrongAttempts = options.maxWrongAttempts ?? 5;
+  const sendDelayMs = options.sendDelayMs ?? 400;
+  const verifyDelayMs = options.verifyDelayMs ?? 400;
   const defaultResendCooldownSeconds =
-    overrides.defaultResendCooldownSeconds ?? 45;
+    options.defaultResendCooldownSeconds ?? 45;
+  const wrongAttemptsByEmail = new Map<string, number>();
+  const sendCountByEmail = new Map<string, number>();
+  let lastSocialSignIn: SocialSignInInput | null = null;
 
-  const base: AuthClient = {
-    async sendCode({ email }) {
+  return {
+    get lastSocialSignIn() {
+      return lastSocialSignIn;
+    },
+    setSession(next) {
+      session = next;
+    },
+    async getSession() {
+      return session;
+    },
+    async sendEmailCode(input) {
       await delay(sendDelayMs);
-      const local = normalizeEmail(email).split("@")[0] ?? "";
+      if (!input.turnstileToken) {
+        return { ok: false, error: "captcha_failed" };
+      }
+      if (!input.email.includes("@")) {
+        return { ok: false, error: "invalid_email" };
+      }
+
+      const email = normalizeEmail(input.email);
+      const local = email.split("@")[0] ?? "";
       if (local === "rate") {
         return { ok: false, error: "rate_limited", retryAfterSeconds: 90 };
       }
       if (local === "network") {
         return { ok: false, error: "network_error" };
       }
-      return { ok: true, resendCooldownSeconds: defaultResendCooldownSeconds };
-    },
 
-    async verifyCode({ email, code }) {
-      await delay(verifyDelayMs);
-      const key = normalizeEmail(email);
-      if (code === "000000") {
-        return { ok: true };
-      }
-      if (code === "222222") {
-        return { ok: false, error: "expired" };
-      }
-      if (code === "333333") {
-        return { ok: false, error: "locked", retryAfterSeconds: 120 };
-      }
-      const remaining = attemptsLeftByEmail.get(key) ?? 3;
-      const next = Math.max(0, remaining - 1);
-      attemptsLeftByEmail.set(key, next);
-      if (next === 0 || code === "333333") {
-        return { ok: false, error: "locked", retryAfterSeconds: 120 };
-      }
-      return { ok: false, error: "wrong", attemptsLeft: next };
-    },
-
-    async resendCode({ email }) {
-      await delay(resendDelayMs);
-      const local = normalizeEmail(email).split("@")[0] ?? "";
-      if (local === "network") {
-        return { ok: false, error: "network_error" };
-      }
       if (local === "resend-limit") {
         return { ok: false, error: "resend_limited", retryAfterSeconds: 180 };
       }
-      return { ok: true, resendCooldownSeconds: defaultResendCooldownSeconds };
-    },
 
-    getGoogleAuthUrl() {
-      return "/auth/oauth/google";
+      const prior = sendCountByEmail.get(email) ?? 0;
+      sendCountByEmail.set(email, prior + 1);
+      wrongAttemptsByEmail.set(email, 0);
+      return {
+        ok: true,
+        resendAvailableInSeconds: defaultResendCooldownSeconds,
+      };
     },
+    async verifyEmailCode(input) {
+      await delay(verifyDelayMs);
+      const email = normalizeEmail(input.email);
+      const wrongAttempts = wrongAttemptsByEmail.get(email) ?? 0;
 
-    getFacebookAuthUrl() {
-      return "/auth/oauth/facebook";
+      if (wrongAttempts >= maxWrongAttempts) {
+        return { ok: false, error: "locked", retryAfterSeconds: 900 };
+      }
+      if (input.code === "222222") {
+        return { ok: false, error: "expired" };
+      }
+      if (input.code === "333333") {
+        return { ok: false, error: "locked", retryAfterSeconds: 120 };
+      }
+
+      const accepted = input.code === acceptCode || input.code === "000000";
+      if (!accepted) {
+        const nextWrong = wrongAttempts + 1;
+        wrongAttemptsByEmail.set(email, nextWrong);
+        const attemptsLeft = Math.max(0, maxWrongAttempts - nextWrong);
+        if (attemptsLeft === 0) {
+          return { ok: false, error: "locked", retryAfterSeconds: 900 };
+        }
+        return { ok: false, error: "wrong_code", attemptsLeft };
+      }
+
+      const user = buildUser({
+        id: `user_${email}`,
+        email,
+        emailVerified: true,
+      });
+      session = {
+        user,
+        expiresAt: new Date(
+          Date.now() + 30 * 24 * 60 * 60 * 1000,
+        ).toISOString(),
+      };
+      wrongAttemptsByEmail.set(email, 0);
+      return { ok: true, session };
+    },
+    async signInWithSocial(input) {
+      lastSocialSignIn = input;
+      return {
+        ok: true,
+        redirectUrl: socialRedirectUrl(input.provider, input.next),
+      };
+    },
+    async signOut() {
+      session = null;
+    },
+    getGoogleAuthUrl(next) {
+      return socialRedirectUrl("google", next);
+    },
+    getFacebookAuthUrl(next) {
+      return socialRedirectUrl("facebook", next);
     },
   };
+}
 
-  return {
-    sendCode: overrides.sendCode ?? base.sendCode.bind(base),
-    verifyCode: overrides.verifyCode ?? base.verifyCode.bind(base),
-    resendCode: overrides.resendCode ?? base.resendCode.bind(base),
-    getGoogleAuthUrl:
-      overrides.getGoogleAuthUrl ?? base.getGoogleAuthUrl.bind(base),
-    getFacebookAuthUrl:
-      overrides.getFacebookAuthUrl ?? base.getFacebookAuthUrl.bind(base),
-  };
+/**
+ * After a successful sign-in, resume the pending `next` destination.
+ * Unsafe `next` values fall back to `/` via {@link sanitizeNextPath}.
+ */
+export function resumeAfterSignIn(
+  next: string | null | undefined,
+  navigate: (path: string) => void,
+): PendingNavigateAction {
+  const action = pendingActionFromNext(next);
+  resumePendingAction(action, navigate);
+  return action;
 }
 
 /** App-wide default until a real Better Auth client is plugged in. */
