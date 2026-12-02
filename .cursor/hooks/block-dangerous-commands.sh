@@ -149,8 +149,8 @@ if [[ "$command" =~ git[[:space:]] ]]; then
     
     # Check for delete operations: --delete or :branch
     if [[ "$normalized_cmd" =~ (^|[[:space:]])--delete([[:space:]]|$) ]] || \
-       [[ "$normalized_cmd" =~ (^|[[:space:]]):main([[:space:]]|$) ]] || \
-       [[ "$normalized_cmd" =~ (^|[[:space:]]):dev([[:space:]]|$) ]]; then
+       [[ "$normalized_cmd" =~ (^|[[:space:]]):(refs/heads/)?main([[:space:]]|$) ]] || \
+       [[ "$normalized_cmd" =~ (^|[[:space:]]):(refs/heads/)?dev([[:space:]]|$) ]]; then
       has_delete=true
     fi
     
@@ -168,11 +168,11 @@ if [[ "$command" =~ git[[:space:]] ]]; then
     
     # Check if destination contains main or dev (after origin, HEAD:, or +)
     # Match exact branch names: main, dev (not fix-main, main-backup, etc.)
-    if [[ "$normalized_cmd" =~ (origin[[:space:]]+|origin/|HEAD:|\+)(main|master|dev)([[:space:]]|$) ]] || \
+    if [[ "$normalized_cmd" =~ (origin[[:space:]]+|origin/|HEAD:|\+)(refs/heads/)?(main|master|dev)([[:space:]]|$) ]] || \
        [[ "$normalized_cmd" =~ [[:space:]](main|master|dev)([[:space:]]|$) ]]; then
       # Ensure it's not a substring (e.g., fix-main)
-      if [[ "$normalized_cmd" =~ (^|[[:space:]])origin[[:space:]]+(main|master|dev)([[:space:]]|$) ]] || \
-         [[ "$normalized_cmd" =~ (HEAD:|origin/|\+)(main|master|dev)([[:space:]]|$) ]] || \
+      if [[ "$normalized_cmd" =~ (^|[[:space:]])origin[[:space:]]+(refs/heads/)?(main|master|dev)([[:space:]]|$) ]] || \
+         [[ "$normalized_cmd" =~ (HEAD:|origin/|\+)(refs/heads/)?(main|master|dev)([[:space:]]|$) ]] || \
          [[ "$normalized_cmd" =~ [[:space:]](main|master|dev)$ ]]; then
         targets_protected=true
       fi

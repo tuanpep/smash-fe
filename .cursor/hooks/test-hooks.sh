@@ -306,6 +306,19 @@ test_hook "Allow: git push -f origin feature-branch" "$DANGEROUS_COMMANDS_HOOK" 
 test_hook "Allow: git push -f origin fix-main" "$DANGEROUS_COMMANDS_HOOK" \
   '{"command":"git push -f origin fix-main"}' "allow"
 
+# refs/heads/ prefixed destinations must be treated like the bare branch name
+test_hook "Block: git push origin HEAD:refs/heads/main --force" "$DANGEROUS_COMMANDS_HOOK" \
+  '{"command":"git push origin HEAD:refs/heads/main --force"}' "deny"
+
+test_hook "Block: git push --force origin refs/heads/main" "$DANGEROUS_COMMANDS_HOOK" \
+  '{"command":"git push --force origin refs/heads/main"}' "deny"
+
+test_hook "Allow: git push --force origin refs/heads/fix-main" "$DANGEROUS_COMMANDS_HOOK" \
+  '{"command":"git push --force origin refs/heads/fix-main"}' "allow"
+
+test_hook "Allow: git push -f origin refs/heads/feature" "$DANGEROUS_COMMANDS_HOOK" \
+  '{"command":"git push -f origin refs/heads/feature"}' "allow"
+
 test_hook "Allow: git push --force origin release/domain" "$DANGEROUS_COMMANDS_HOOK" \
   '{"command":"git push --force origin release/domain"}' "allow"
 
