@@ -22,7 +22,9 @@ export function HostPromptGate({
 }: HostPromptGateProps) {
   const client = usePromptsClient();
   const t = useTranslations("Prompt.host");
+  const tStatus = useTranslations("Prompt.status");
   const openerRef = useRef<HTMLButtonElement>(null);
+  const inFlightRef = useRef(false);
   const controller = useMemo(() => createHostFlowController(client), [client]);
   const [state, setState] = useState<HostFlowState>({ status: "idle" });
   const [saving, setSaving] = useState(false);
@@ -30,17 +32,28 @@ export function HostPromptGate({
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   function focusOpener() {
-    openerRef.current?.focus();
+    // Wait past BottomSheet exit so Mantine's focus trap has released.
+    window.setTimeout(() => {
+      openerRef.current?.focus();
+    }, 120);
   }
 
   async function requestCreate() {
+    if (inFlightRef.current) {
+      return;
+    }
+    inFlightRef.current = true;
     setStatusMessage(null);
-    const next = await controller.requestCreate();
-    setState(next);
-    if (next.status === "continue") {
-      setStatusMessage("Continue to create match");
-      onContinue?.();
-      focusOpener();
+    try {
+      const next = await controller.requestCreate();
+      setState(next);
+      if (next.status === "continue") {
+        setStatusMessage(tStatus("continueCreate"));
+        onContinue?.();
+        focusOpener();
+      }
+    } finally {
+      inFlightRef.current = false;
     }
   }
 
@@ -75,7 +88,7 @@ export function HostPromptGate({
         onClose={() => {
           void controller.dismissSheet().then((next) => {
             setState(next);
-            setStatusMessage("Returned to feed");
+            setStatusMessage(tStatus("returnedToFeed"));
             focusOpener();
             onReturnToFeed?.();
           });
@@ -83,13 +96,17 @@ export function HostPromptGate({
         saving={saving}
         error={error}
         onContinue={() => {
+          if (inFlightRef.current) {
+            return;
+          }
+          inFlightRef.current = true;
           setSaving(true);
           setError(null);
           void controller
             .continueAsHost()
             .then((next) => {
               setState(next);
-              setStatusMessage("Continue to create match");
+              setStatusMessage(tStatus("continueCreate"));
               onContinue?.();
               focusOpener();
             })
@@ -97,13 +114,14 @@ export function HostPromptGate({
               setError(t("error"));
             })
             .finally(() => {
+              inFlightRef.current = false;
               setSaving(false);
             });
         }}
         onNotNow={() => {
           void controller.notNow().then((next) => {
             setState(next);
-            setStatusMessage("Returned to feed");
+            setStatusMessage(tStatus("returnedToFeed"));
             focusOpener();
             onReturnToFeed?.();
           });

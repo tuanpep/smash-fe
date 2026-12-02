@@ -13,9 +13,7 @@ async function useEnglish(page: Page) {
 }
 
 async function expectNoSeriousAxeViolations(page: Page) {
-  const results = await new AxeBuilder({ page })
-    .withTags(["wcag2aa", "wcag21aa"])
-    .analyze();
+  const results = await new AxeBuilder({ page }).analyze();
   const blocking = results.violations.filter(
     (violation) =>
       violation.impact === "serious" || violation.impact === "critical",

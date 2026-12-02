@@ -143,6 +143,22 @@
       "continue": "Continue to create match",
       "saving": "Getting ready",
       "error": "Could not start. Try again."
+    },
+    "status": {
+      "joined": "Joined",
+      "joinedWithFlag": "Joined ({flag})",
+      "returnedToFeed": "Returned to feed",
+      "continueCreate": "Continue to create match"
+    },
+    "levelFlag": {
+      "none": "ok",
+      "not_set": "level not set",
+      "outside_range": "outside range"
+    },
+    "errors": {
+      "match_full": "This match is full.",
+      "already_joined": "You already joined this match.",
+      "network_error": "Could not join. Try again."
     }
   },
   "Profile": {

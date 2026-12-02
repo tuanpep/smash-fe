@@ -65,16 +65,23 @@ export type PromptsClient = {
   joinMatch(matchId: string): Promise<JoinMatchResult>;
 };
 
+export type JoinErrorCode = Extract<JoinMatchResult, { ok: false }>["error"];
+
 export type FakePromptsClientOptions = {
   profile?: Partial<PromptProfile>;
   matches?: PromptMatch[];
   now?: () => number;
   snoozeMs?: number;
+  /** Artificial latency for joinMatch (tests double-tap / in-flight). */
+  joinDelayMs?: number;
+  /** Force the next joinMatch result(s) to fail with this error. */
+  joinError?: JoinErrorCode | null;
 };
 
 export type FakePromptsClient = PromptsClient & {
   setProfile(profile: Partial<PromptProfile>): void;
   setMatches(matches: PromptMatch[]): void;
+  setJoinError(error: JoinErrorCode | null): void;
   getSkip(field: PromptField): SkipMemoryEntry | null;
   /** Joins recorded by the fake adapter (test helper). */
   joins: Array<{
@@ -86,11 +93,20 @@ export type FakePromptsClient = PromptsClient & {
   hostIntroSeen: boolean;
 };
 
+function delay(ms: number): Promise<void> {
+  if (ms <= 0) return Promise.resolve();
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
+
 export function createFakePromptsClient(
   options: FakePromptsClientOptions = {},
 ): FakePromptsClient {
   const now = options.now ?? (() => Date.now());
   const snoozeMs = options.snoozeMs ?? PROMPT_SNOOZE_MS;
+  const joinDelayMs = options.joinDelayMs ?? 0;
+  let joinError: JoinErrorCode | null = options.joinError ?? null;
 
   let profile: PromptProfile = {
     userId: options.profile?.userId ?? "user_1",
@@ -119,6 +135,10 @@ export function createFakePromptsClient(
 
     setMatches(next) {
       matches = new Map(next.map((match) => [match.id, match]));
+    },
+
+    setJoinError(error) {
+      joinError = error;
     },
 
     getSkip(field) {
@@ -182,9 +202,14 @@ export function createFakePromptsClient(
     },
 
     async joinMatch(matchId) {
+      await delay(joinDelayMs);
       const match = matches.get(matchId);
       if (!match) {
         return { ok: false, error: "network_error" };
+      }
+      if (joinError) {
+        const error = joinError;
+        return { ok: false, error };
       }
       const levelFlag = levelFlagForJoin(profile.level, match);
       joins.push({ matchId, levelFlag, level: profile.level });
