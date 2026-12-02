@@ -15,7 +15,6 @@ test("renders with correct label", () => {
 test("applies level-specific CSS variables", () => {
   render(<LevelBadge level="newbie" label="Newbie" />);
   const badge = screen.getByText("Newbie");
-  const style = window.getComputedStyle(badge);
   expect(badge).toHaveStyle({
     backgroundColor: "var(--smash-level-newbie-bg)",
     color: "var(--smash-level-newbie-fg)",
@@ -41,7 +40,7 @@ test("renders all 9 levels correctly", () => {
     { level: "pro" as const, label: "Pro" },
   ];
 
-  const { container } = render(
+  render(
     <>
       {levels.map((item) => (
         <LevelBadge key={item.level} level={item.level} label={item.label} />

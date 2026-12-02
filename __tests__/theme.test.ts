@@ -96,10 +96,9 @@ test("theme.other includes all required tokens", () => {
   expect(arcoTheme.other?.sheetMaxHeight).toBe("92dvh");
 });
 
-test("smashCssVariablesResolver includes smash-specific tokens", () => {
-  const {
-    smashCssVariablesResolver,
-  } = require("@/modules/ui/theme/arco-theme");
+test("smashCssVariablesResolver includes smash-specific tokens", async () => {
+  const { smashCssVariablesResolver } =
+    await import("@/modules/ui/theme/arco-theme");
   const resolved = smashCssVariablesResolver(arcoTheme);
 
   expect(resolved.variables).toBeDefined();
@@ -127,8 +126,8 @@ test("smashCssVariablesResolver includes smash-specific tokens", () => {
   );
 });
 
-test("Arco color palette includes all required colors", () => {
-  const { arcoLightColors } = require("@/modules/ui/theme/arco-palette");
+test("Arco color palette includes all required colors", async () => {
+  const { arcoLightColors } = await import("@/modules/ui/theme/arco-palette");
 
   expect(arcoLightColors.arcoblue).toBeDefined();
   expect(arcoLightColors.red).toBeDefined();
