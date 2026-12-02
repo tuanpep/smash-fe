@@ -45,7 +45,8 @@ bun run lint:fix       # Lint and auto-fix
 bun run format         # Format code with Prettier
 bun run format:check   # Check formatting without changes
 bun run stylelint      # Lint CSS files
-bun run check          # Run all checks: format:check, lint, stylelint, typecheck, test:run
+bun run check          # format:check, stylelint, typecheck, lint, test:run, i18n:check, build (seeds .env.local from .env.example when missing)
+bun run pr             # Run check, then gh pr create --fill with the PR template
 ```
 
 ### Testing
@@ -55,6 +56,24 @@ bun run test         # Run unit tests in watch mode (Vitest)
 bun run test:run     # Run unit tests once
 bun run test:e2e     # Run end-to-end tests (Playwright)
 ```
+
+## Local Gates (build-first)
+
+1. **pre-commit** (husky + lint-staged): `eslint --fix` and `prettier --write` on staged files.
+2. **pre-push**: `bun run check`. E2E stays in CI, not in pre-push.
+3. Every cloud agent task **must** run `bun run check` locally and fix everything before opening a PR.
+4. Prefer `bun run pr` / `scripts/open-pr.sh` so a PR is opened only after `check` passes.
+
+## Review Policy (anti-loop)
+
+- Gatekeeper reviews only when CI is green.
+- Tier S and M: one Gatekeeper pass. Tier L: two passes.
+- Later passes cover only new commits and only blocking findings.
+- Advisory findings never block.
+- Docs, formatting, lockfile, and dependency patch-bump-only changes need only CI.
+- After the pass cap, Factory Lead decides and reports (no further review loops).
+
+See also `docs/factory.md` and `docs/factory/tiers.md`.
 
 ## Testing Rules
 
@@ -102,6 +121,8 @@ test-utils/       Shared testing utilities (render helpers)
   workflows/      CI/CD workflows
   CODEOWNERS      Code ownership rules
   pull_request_template.md  PR template
+
+docs/factory/     Factory roles, tiers, and proposed protected-file installs
 ```
 
 ## Code Style
@@ -132,7 +153,7 @@ test-utils/       Shared testing utilities (render helpers)
 - Use the PR template (`.github/pull_request_template.md`)
 - Link to relevant issues or specs
 - Include evidence: screenshots for UI changes, quoted test output for fixes
-- Wait for CI to pass before requesting review
+- Wait for CI to pass before requesting Gatekeeper review
 - Address review comments in new commits (do not force-push until approval)
 
 ### Branch Protection
@@ -180,14 +201,14 @@ The `main` branch is protected. All changes must go through pull requests.
 
 ## Development Workflow
 
-1. **Branch**: Create a feature branch from `main`
+1. **Branch**: Create a feature branch from `dev` (default) unless instructed otherwise
 2. **Code**: Make focused changes
-3. **Test**: Run `bun run check` and `bun run test:e2e` locally
-4. **Commit**: Use Conventional Commits format
-5. **Push**: Push your branch
-6. **PR**: Open a pull request using the template
-7. **CI**: Wait for CI to pass
-8. **Review**: Address review feedback
+3. **Test**: Run `bun run check` locally and fix all failures (required before PR)
+4. **Commit**: Use Conventional Commits format (lint-staged runs on pre-commit)
+5. **Push**: Push your branch (`bun run check` runs on pre-push)
+6. **PR**: Open a pull request using the template (`bun run pr`)
+7. **CI**: Wait for CI to pass (Gatekeeper does not review red CI)
+8. **Review**: Gatekeeper per anti-loop policy; address blocking findings only on later passes
 9. **Merge**: A human will merge after approval
 
 ## Common Tasks
