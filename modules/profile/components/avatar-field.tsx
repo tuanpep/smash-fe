@@ -94,7 +94,14 @@ export function AvatarField({
       {statusMessage && (
         <Text
           size="sm"
-          c={error ? "red" : state === "saved" ? "green" : "dimmed"}
+          c={error || state === "saved" ? undefined : "dimmed"}
+          style={
+            error
+              ? { color: "var(--mantine-color-error)" }
+              : state === "saved"
+                ? { color: "var(--mantine-color-success)" }
+                : undefined
+          }
           role={error ? "alert" : undefined}
           data-testid={`profile-avatar-state-${state === "idle" ? "message" : state}`}
         >

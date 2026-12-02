@@ -44,14 +44,11 @@ export function ProfileCompletenessCard({
             {description}
           </Text>
         )}
-        <Progress
-          value={value}
-          aria-label={ariaLabel}
-          aria-valuenow={value}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          role="progressbar"
-        />
+        {/*
+          Do not put role/aria-value* on Progress root — Mantine places
+          role=progressbar on Progress.Section; aria-label must live there too.
+        */}
+        <Progress value={value} aria-label={ariaLabel} />
         {children}
       </Stack>
       {onDismiss && (

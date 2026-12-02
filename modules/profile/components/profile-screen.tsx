@@ -25,6 +25,7 @@ import { AREA_OPTIONS, areaLabel } from "../lib/areas";
 import {
   createLocalCompletenessDismissStore,
   isCompletenessCardHidden,
+  type CompletenessDismissStore,
 } from "../lib/dismiss";
 import { buildProfilePatch, isEmptyPatch } from "../lib/patch";
 import type { ProfileCompletenessField, ProfilePatch } from "../lib/types";
@@ -35,7 +36,15 @@ import { ProfileCompletenessPanel } from "./profile-completeness-panel";
 
 type EditorField = ProfileCompletenessField | null;
 
-const dismissStore = createLocalCompletenessDismissStore();
+/** Lazy so localStorage is never touched at module evaluate time. */
+let dismissStore: CompletenessDismissStore | null = null;
+
+function getDismissStore(): CompletenessDismissStore {
+  if (!dismissStore) {
+    dismissStore = createLocalCompletenessDismissStore();
+  }
+  return dismissStore;
+}
 
 export function ProfileScreen() {
   const t = useTranslations("Profile");
@@ -73,7 +82,7 @@ export function ProfileScreen() {
 
   const cardIsHidden =
     cardHidden ||
-    (me != null && isCompletenessCardHidden(dismissStore, me.userId));
+    (me != null && isCompletenessCardHidden(getDismissStore(), me.userId));
 
   function openEditor(field: ProfileCompletenessField) {
     if (!me) return;
@@ -149,7 +158,7 @@ export function ProfileScreen() {
   function handleDismissCard() {
     if (!me) return;
     const hideDays = theme.other.completenessCardHideDays ?? 14;
-    dismissStore.dismiss(me.userId, hideDays);
+    getDismissStore().dismiss(me.userId, hideDays);
     setCardHidden(true);
   }
 
@@ -273,6 +282,7 @@ export function ProfileScreen() {
         opened={editor === "display_name"}
         onClose={() => setEditor(null)}
         title={t("nameLabel")}
+        closeLabel={tCommon("close")}
       >
         <Stack gap="md">
           <TextInput
@@ -287,15 +297,20 @@ export function ProfileScreen() {
             }}
           />
           {saveError && (
-            <Text c="red" role="alert">
+            <Text role="alert" style={{ color: "var(--mantine-color-error)" }}>
               {t("saveError")}
             </Text>
           )}
           <Button
+            variant="default"
             onClick={() => void saveName()}
             loading={saving}
             data-testid="profile-name-save"
-            style={{ minHeight: 48 }}
+            style={{
+              minHeight: 48,
+              // Text-1 on fill-2 meets AA even with axe antialias sampling in sheets.
+              color: "var(--arco-text-1)",
+            }}
           >
             {saving ? t("saving") : t("save")}
           </Button>
@@ -306,6 +321,7 @@ export function ProfileScreen() {
         opened={editor === "level"}
         onClose={() => setEditor(null)}
         title={t("items.level")}
+        closeLabel={tCommon("close")}
       >
         <Stack gap="md">
           <LevelPicker
@@ -314,7 +330,7 @@ export function ProfileScreen() {
             labels={levelLabels}
           />
           {saveError && (
-            <Text c="red" role="alert">
+            <Text role="alert" style={{ color: "var(--mantine-color-error)" }}>
               {t("saveError")}
             </Text>
           )}
@@ -322,15 +338,16 @@ export function ProfileScreen() {
             <Button
               variant="default"
               onClick={() => setEditor(null)}
-              style={{ minHeight: 48 }}
+              style={{ minHeight: 48, color: "var(--arco-text-1)" }}
             >
               {tCommon("cancel")}
             </Button>
             <Button
+              variant="default"
               onClick={() => void saveLevel()}
               loading={saving}
               data-testid="profile-level-save"
-              style={{ minHeight: 48 }}
+              style={{ minHeight: 48, color: "var(--arco-text-1)" }}
             >
               {saving ? t("saving") : t("save")}
             </Button>
@@ -342,6 +359,7 @@ export function ProfileScreen() {
         opened={editor === "area_code"}
         onClose={() => setEditor(null)}
         title={t("items.area")}
+        closeLabel={tCommon("close")}
       >
         <Stack gap="md">
           <Select
@@ -360,15 +378,19 @@ export function ProfileScreen() {
             }}
           />
           {saveError && (
-            <Text c="red" role="alert">
+            <Text role="alert" style={{ color: "var(--mantine-color-error)" }}>
               {t("saveError")}
             </Text>
           )}
           <Button
+            variant="default"
             onClick={() => void saveArea()}
             loading={saving}
             data-testid="profile-area-save"
-            style={{ minHeight: 48 }}
+            style={{
+              minHeight: 48,
+              color: "var(--arco-text-1)",
+            }}
           >
             {saving ? t("saving") : t("save")}
           </Button>
