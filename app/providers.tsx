@@ -7,8 +7,8 @@ import type { ReactNode } from "react";
 
 import { getQueryClient } from "@/lib/query/get-query-client";
 import {
-  arcoCssVariablesResolver,
   arcoTheme,
+  smashCssVariablesResolver,
 } from "@/modules/ui/theme/arco-theme";
 
 export function AppProviders({ children }: { children: ReactNode }) {
@@ -17,7 +17,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
   return (
     <MantineProvider
       theme={arcoTheme}
-      cssVariablesResolver={arcoCssVariablesResolver}
+      cssVariablesResolver={smashCssVariablesResolver}
       defaultColorScheme="light"
     >
       <NextTopLoader
