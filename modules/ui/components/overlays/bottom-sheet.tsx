@@ -1,14 +1,18 @@
 "use client";
 
-import { Drawer, Modal, useMantineTheme } from "@mantine/core";
+import { Drawer, Modal, Text, useMantineTheme } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
-import type { ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 
 export interface BottomSheetProps {
   opened: boolean;
   onClose: () => void;
   title: ReactNode;
   children: ReactNode;
+  /** Accessible name for the X close control (default "Close"). */
+  closeLabel?: string;
+  /** Optional test id on the sheet body. */
+  "data-testid"?: string;
 }
 
 export function BottomSheet({
@@ -16,20 +20,63 @@ export function BottomSheet({
   onClose,
   title,
   children,
+  closeLabel = "Close",
+  "data-testid": dataTestId,
 }: BottomSheetProps) {
   const theme = useMantineTheme();
   const isMobile = useMediaQuery(`(max-width: ${theme.breakpoints.sm})`);
+  const titleId = useId();
+  const titleRef = useRef<HTMLDivElement>(null);
+  const closeButtonProps = {
+    "aria-label": closeLabel,
+  } as const;
+
+  function focusTitle() {
+    titleRef.current?.focus();
+  }
+
+  useEffect(() => {
+    if (!opened) {
+      return;
+    }
+    const timer = window.setTimeout(focusTitle, 50);
+    return () => window.clearTimeout(timer);
+  }, [opened]);
+
+  const titleNode = (
+    <Text
+      ref={titleRef}
+      component="div"
+      id={titleId}
+      role="heading"
+      aria-level={2}
+      tabIndex={-1}
+      fw={600}
+      size="lg"
+      data-testid={dataTestId ? `${dataTestId}-title` : undefined}
+      style={{ outline: "none" }}
+    >
+      {title}
+    </Text>
+  );
+
+  const body = <div data-testid={dataTestId}>{children}</div>;
+  const transitionProps = { onEntered: focusTitle };
 
   if (isMobile) {
     return (
       <Drawer
         opened={opened}
         onClose={onClose}
-        title={title}
+        title={titleNode}
         position="bottom"
         trapFocus
         returnFocus
         closeOnEscape
+        closeOnClickOutside
+        closeButtonProps={closeButtonProps}
+        aria-labelledby={titleId}
+        transitionProps={transitionProps}
         styles={{
           body: {
             maxHeight: theme.other.sheetMaxHeight,
@@ -43,7 +90,7 @@ export function BottomSheet({
           },
         }}
       >
-        {children}
+        {body}
       </Drawer>
     );
   }
@@ -52,12 +99,16 @@ export function BottomSheet({
     <Modal
       opened={opened}
       onClose={onClose}
-      title={title}
+      title={titleNode}
       size={480}
       centered
       trapFocus
       returnFocus
       closeOnEscape
+      closeOnClickOutside
+      closeButtonProps={closeButtonProps}
+      aria-labelledby={titleId}
+      transitionProps={transitionProps}
       styles={{
         body: {
           maxHeight: theme.other.sheetMaxHeight,
@@ -68,7 +119,7 @@ export function BottomSheet({
         },
       }}
     >
-      {children}
+      {body}
     </Modal>
   );
 }
