@@ -60,6 +60,7 @@ export function LevelSheet({
             c="var(--mantine-color-error)"
             role="status"
             aria-live="assertive"
+            data-testid="prompt-level-sheet-error"
           >
             {error}
           </Text>

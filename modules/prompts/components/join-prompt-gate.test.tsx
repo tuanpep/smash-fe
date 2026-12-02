@@ -163,7 +163,7 @@ test.each([
   },
 );
 
-test("Join anyway network error keeps the mismatch sheet and announces", async () => {
+test("Join anyway network error shows inside the mismatch sheet", async () => {
   const client = createFakePromptsClient({
     profile: { level: "k" },
     matches: [{ id: "m1", levelMin: "y", levelMax: "newbie" }],
@@ -177,11 +177,37 @@ test("Join anyway network error keeps the mismatch sheet and announces", async (
   fireEvent.click(screen.getByTestId("prompt-mismatch-join-anyway"));
 
   await waitFor(() => {
-    expect(screen.getByTestId("prompt-join-trigger-status")).toHaveTextContent(
+    expect(screen.getByTestId("prompt-mismatch-sheet-error")).toHaveTextContent(
       en.Prompt.errors.network_error,
     );
   });
+  expect(screen.getByTestId("prompt-mismatch-sheet-error")).toHaveAttribute(
+    "role",
+    "alert",
+  );
   expect(screen.getByTestId("prompt-mismatch-sheet")).toBeTruthy();
+  expect(client.joins).toHaveLength(0);
+});
+
+test("Skip and join network error shows inside the level sheet", async () => {
+  const client = createFakePromptsClient({
+    profile: { level: null },
+    matches: [{ id: "m1", levelMin: "k", levelMax: "pro" }],
+  });
+  renderGate(client);
+
+  fireEvent.click(screen.getByTestId("prompt-join-trigger"));
+  expect(await screen.findByTestId("prompt-level-sheet")).toBeTruthy();
+
+  client.setJoinError("already_joined");
+  fireEvent.click(screen.getByTestId("prompt-level-skip-join"));
+
+  await waitFor(() => {
+    expect(screen.getByTestId("prompt-level-sheet-error")).toHaveTextContent(
+      en.Prompt.errors.already_joined,
+    );
+  });
+  expect(screen.getByTestId("prompt-level-sheet")).toBeTruthy();
   expect(client.joins).toHaveLength(0);
 });
 
@@ -284,7 +310,7 @@ test.each([
 
     await waitFor(() => {
       expect(
-        screen.getByTestId("prompt-join-trigger-status"),
+        screen.getByTestId("prompt-mismatch-sheet-error"),
       ).toHaveTextContent(en.Prompt.errors[errorCode]);
     });
     expect(screen.getByTestId("prompt-mismatch-sheet")).toBeTruthy();

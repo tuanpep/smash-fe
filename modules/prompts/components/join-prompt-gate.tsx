@@ -52,7 +52,7 @@ export function JoinPromptGate({
   const [state, setState] = useState<JoinFlowState>({ status: "idle" });
   const [busy, setBusy] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState<string | null>(null);
+  const [sheetError, setSheetError] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [statusIsError, setStatusIsError] = useState(false);
 
@@ -70,15 +70,31 @@ export function JoinPromptGate({
     return tStatus("joinedWithFlag", { flag: tFlag(flag) });
   }
 
-  function setLiveError(code: JoinErrorCode | string) {
+  function resolveErrorMessage(code: JoinErrorCode | string): string {
     const resolved = isJoinErrorCode(code) ? code : "network_error";
+    return tErrors(resolved);
+  }
+
+  function setLiveError(code: JoinErrorCode | string) {
     setStatusIsError(true);
-    setStatusMessage(tErrors(resolved));
+    setStatusMessage(resolveErrorMessage(code));
   }
 
   function setLiveStatus(message: string) {
     setStatusIsError(false);
     setStatusMessage(message);
+  }
+
+  function applyJoinError(code: JoinErrorCode | string) {
+    const message = resolveErrorMessage(code);
+    if (lastSheetRef.current) {
+      setSheetError(message);
+      setState(lastSheetRef.current);
+      return;
+    }
+    setSheetError(null);
+    setLiveError(code);
+    setState({ status: "idle" });
   }
 
   function applyState(result: JoinFlowState) {
@@ -89,24 +105,21 @@ export function JoinPromptGate({
     }
 
     if (result.status === "error") {
-      setLiveError(result.error);
-      if (lastSheetRef.current) {
-        setState(lastSheetRef.current);
-      } else {
-        setState({ status: "idle" });
-      }
+      applyJoinError(result.error);
       return;
     }
 
     setState(result);
     if (result.status === "joined") {
       lastSheetRef.current = null;
+      setSheetError(null);
       setLiveStatus(joinedMessage(result.levelFlag));
       onJoined?.(result);
       focusOpener();
     }
     if (result.status === "navigating" && result.to === "feed") {
       lastSheetRef.current = null;
+      setSheetError(null);
       setLiveStatus(tStatus("returnedToFeed"));
       onNavigateFeed?.();
       focusOpener();
@@ -122,12 +135,7 @@ export function JoinPromptGate({
       applyState(result);
       return result;
     } catch {
-      setLiveError("network_error");
-      if (lastSheetRef.current) {
-        setState(lastSheetRef.current);
-      } else {
-        setState({ status: "idle" });
-      }
+      applyJoinError("network_error");
       return controller.getState();
     }
   }
@@ -140,7 +148,7 @@ export function JoinPromptGate({
     setBusy(true);
     setStatusMessage(null);
     setStatusIsError(false);
-    setSaveError(null);
+    setSheetError(null);
     try {
       await run(controller.requestJoin(matchId));
     } finally {
@@ -155,7 +163,7 @@ export function JoinPromptGate({
     }
     inFlightRef.current = true;
     setSaving(true);
-    setSaveError(null);
+    setSheetError(null);
     try {
       await run(action());
     } finally {
@@ -198,18 +206,23 @@ export function JoinPromptGate({
         opened={levelOpen}
         onClose={() => {
           lastSheetRef.current = null;
+          setSheetError(null);
           setState(controller.dismissSheet());
           focusOpener();
         }}
         saving={saving}
-        error={saveError}
+        error={sheetError}
         onSaveAndJoin={(level: LevelId) => {
           void runJoinAction(async () => {
             try {
               return await controller.saveAndJoin(level);
             } catch {
-              setSaveError(tLevel("saveError"));
-              throw new Error("save_failed");
+              setSheetError(tLevel("saveError"));
+              return (
+                lastSheetRef.current ?? {
+                  status: "idle" as const,
+                }
+              );
             }
           });
         }}
@@ -222,20 +235,24 @@ export function JoinPromptGate({
         opened={mismatchOpen}
         onClose={() => {
           lastSheetRef.current = null;
+          setSheetError(null);
           setState(controller.dismissSheet());
           focusOpener();
         }}
         mine={mismatchOpen ? state.mine : "tb"}
         range={mismatchOpen ? state.range : ["tb", "tb"]}
         joining={saving}
+        error={sheetError}
         onJoinAnyway={() => {
           void runJoinAction(() => controller.joinAnyway());
         }}
         onChangeLevel={() => {
+          setSheetError(null);
           setState(controller.changeLevel());
         }}
         onBrowseOtherMatches={() => {
           lastSheetRef.current = null;
+          setSheetError(null);
           setState(controller.browseOtherMatches());
           setLiveStatus(tStatus("returnedToFeed"));
           onNavigateFeed?.();

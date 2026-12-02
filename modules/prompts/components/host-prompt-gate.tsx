@@ -44,6 +44,7 @@ export function HostPromptGate({
     }
     inFlightRef.current = true;
     setStatusMessage(null);
+    setError(null);
     try {
       const next = await controller.requestCreate();
       setState(next);
@@ -52,6 +53,8 @@ export function HostPromptGate({
         onContinue?.();
         focusOpener();
       }
+    } catch {
+      setStatusMessage(t("error"));
     } finally {
       inFlightRef.current = false;
     }
@@ -86,12 +89,18 @@ export function HostPromptGate({
       <HostSheet
         opened={state.status === "sheet"}
         onClose={() => {
-          void controller.dismissSheet().then((next) => {
-            setState(next);
-            setStatusMessage(tStatus("returnedToFeed"));
-            focusOpener();
-            onReturnToFeed?.();
-          });
+          void controller
+            .dismissSheet()
+            .then((next) => {
+              setState(next);
+              setError(null);
+              setStatusMessage(tStatus("returnedToFeed"));
+              focusOpener();
+              onReturnToFeed?.();
+            })
+            .catch(() => {
+              setError(t("error"));
+            });
         }}
         saving={saving}
         error={error}
@@ -119,12 +128,18 @@ export function HostPromptGate({
             });
         }}
         onNotNow={() => {
-          void controller.notNow().then((next) => {
-            setState(next);
-            setStatusMessage(tStatus("returnedToFeed"));
-            focusOpener();
-            onReturnToFeed?.();
-          });
+          void controller
+            .notNow()
+            .then((next) => {
+              setState(next);
+              setError(null);
+              setStatusMessage(tStatus("returnedToFeed"));
+              focusOpener();
+              onReturnToFeed?.();
+            })
+            .catch(() => {
+              setError(t("error"));
+            });
         }}
       />
     </>

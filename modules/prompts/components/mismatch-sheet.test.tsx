@@ -45,3 +45,23 @@ test("X close control dismisses the mismatch sheet", () => {
   fireEvent.click(screen.getByRole("button", { name: en.Common.close }));
   expect(onClose).toHaveBeenCalled();
 });
+
+test("renders join error inside the sheet as an alert", () => {
+  render(
+    <NextIntlClientProvider locale="en" messages={en}>
+      <MismatchSheet
+        opened
+        onClose={() => {}}
+        mine="tb"
+        range={["k", "pro"]}
+        error={en.Prompt.errors.network_error}
+        onJoinAnyway={() => {}}
+        onChangeLevel={() => {}}
+        onBrowseOtherMatches={() => {}}
+      />
+    </NextIntlClientProvider>,
+  );
+  const message = screen.getByTestId("prompt-mismatch-sheet-error");
+  expect(message).toHaveTextContent(en.Prompt.errors.network_error);
+  expect(message).toHaveAttribute("role", "alert");
+});

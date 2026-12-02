@@ -12,6 +12,7 @@ export type MismatchSheetProps = {
   mine: LevelId;
   range: [LevelId, LevelId];
   joining?: boolean;
+  error?: string | null;
   onJoinAnyway: () => void;
   onChangeLevel: () => void;
   onBrowseOtherMatches: () => void;
@@ -23,6 +24,7 @@ export function MismatchSheet({
   mine,
   range,
   joining = false,
+  error = null,
   onJoinAnyway,
   onChangeLevel,
   onBrowseOtherMatches,
@@ -47,6 +49,16 @@ export function MismatchSheet({
     >
       <Stack gap="md">
         <Text size="sm">{t("mismatchBody", { mine: tLabel(mine) })}</Text>
+        {error ? (
+          <Text
+            size="sm"
+            c="var(--mantine-color-error)"
+            role="alert"
+            data-testid="prompt-mismatch-sheet-error"
+          >
+            {error}
+          </Text>
+        ) : null}
         <Button
           data-testid="prompt-mismatch-join-anyway"
           fullWidth

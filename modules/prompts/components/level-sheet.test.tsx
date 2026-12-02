@@ -52,3 +52,10 @@ test("close control calls onClose", () => {
   fireEvent.click(screen.getByRole("button", { name: en.Common.close }));
   expect(onClose).toHaveBeenCalled();
 });
+
+test("renders join error inside the sheet with status role", () => {
+  renderSheet({ error: en.Prompt.errors.match_full });
+  const message = screen.getByTestId("prompt-level-sheet-error");
+  expect(message).toHaveTextContent(en.Prompt.errors.match_full);
+  expect(message).toHaveAttribute("role", "status");
+});
