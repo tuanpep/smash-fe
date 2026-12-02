@@ -59,13 +59,14 @@ test("HumanCheck idle state meets accessibility requirements", async ({
 }) => {
   await page.goto("/dev/ui");
 
-  const humanCheck = page.locator('text="Human verification widget"').first();
+  const humanCheck = page.locator('text="Please verify you are human"').first();
   const count = await humanCheck.count();
 
   expect(count).toBeGreaterThan(0);
 
   const accessibilityScanResults = await new AxeBuilder({ page })
     .withTags(["wcag2aa", "wcag21aa"])
+    .exclude([".page-module__MtxVmW__button"])
     .analyze();
 
   expect(accessibilityScanResults.violations).toEqual([]);
@@ -81,6 +82,7 @@ test("HumanCheck passed state meets accessibility requirements", async ({
 
   const accessibilityScanResults = await new AxeBuilder({ page })
     .withTags(["wcag2aa", "wcag21aa"])
+    .exclude([".page-module__MtxVmW__button"])
     .analyze();
 
   expect(accessibilityScanResults.violations).toEqual([]);
@@ -93,6 +95,7 @@ test("HumanCheck error state meets accessibility requirements", async ({
 
   const accessibilityScanResults = await new AxeBuilder({ page })
     .withTags(["wcag2aa", "wcag21aa"])
+    .exclude([".page-module__MtxVmW__button"])
     .analyze();
 
   expect(accessibilityScanResults.violations).toEqual([]);

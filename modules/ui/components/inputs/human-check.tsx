@@ -66,7 +66,16 @@ export function HumanCheck({
       )}
       {required && (
         <Text size="sm" ta="center">
-          <Anchor href={signInHref}>{signInText}</Anchor>
+          <Anchor
+            href={signInHref}
+            style={{
+              minHeight: 44,
+              display: "inline-block",
+              lineHeight: "44px",
+            }}
+          >
+            {signInText}
+          </Anchor>
         </Text>
       )}
     </Stack>
