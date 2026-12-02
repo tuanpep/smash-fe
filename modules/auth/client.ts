@@ -36,7 +36,12 @@ export type SendEmailCodeResult =
   | { ok: true; resendAvailableInSeconds: number }
   | {
       ok: false;
-      error: "rate_limited" | "captcha_failed" | "invalid_email";
+      error:
+        | "rate_limited"
+        | "captcha_failed"
+        | "invalid_email"
+        | "network_error"
+        | "resend_limited";
       retryAfterSeconds?: number;
     };
 
@@ -49,7 +54,7 @@ export type VerifyEmailCodeResult =
   | { ok: true; session: AuthSession }
   | {
       ok: false;
-      error: "wrong_code" | "expired" | "locked";
+      error: "wrong_code" | "expired" | "locked" | "network_error";
       attemptsLeft?: number;
       retryAfterSeconds?: number;
     };
@@ -77,6 +82,10 @@ export type AuthClient = {
   verifyEmailCode(input: VerifyEmailCodeInput): Promise<VerifyEmailCodeResult>;
   signInWithSocial(input: SocialSignInInput): Promise<SocialSignInResult>;
   signOut(): Promise<void>;
+  /** Absolute or path URL for Google OAuth start (sanitizes `next`). */
+  getGoogleAuthUrl(next?: string | null): string;
+  /** Absolute or path URL for Facebook OAuth start (sanitizes `next`). */
+  getFacebookAuthUrl(next?: string | null): string;
 };
 
 export type FakeAuthClientOptions = {
@@ -85,6 +94,10 @@ export type FakeAuthClientOptions = {
   acceptCode?: string;
   /** Max wrong attempts before lock (default 5). */
   maxWrongAttempts?: number;
+  sendDelayMs?: number;
+  verifyDelayMs?: number;
+  /** Default resend cooldown returned by a successful send (default 45). */
+  defaultResendCooldownSeconds?: number;
 };
 
 export type FakeAuthClient = AuthClient & {
@@ -94,6 +107,17 @@ export type FakeAuthClient = AuthClient & {
   lastSocialSignIn: SocialSignInInput | null;
 };
 
+function delay(ms: number): Promise<void> {
+  if (ms <= 0) return Promise.resolve();
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
+
+function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
 function buildUser(
   partial: Partial<AuthUser> & Pick<AuthUser, "id">,
 ): AuthUser {
@@ -101,6 +125,7 @@ function buildUser(
   const displayName = resolveDisplayName({
     name: partial.displayName,
     email,
+    seed: partial.id,
   });
   return {
     id: partial.id,
@@ -113,8 +138,27 @@ function buildUser(
   };
 }
 
+function socialRedirectUrl(
+  provider: AuthSocialProvider,
+  next: string | null | undefined,
+): string {
+  const action = pendingActionFromNext(next);
+  return `/api/auth/fake/${provider}?callbackURL=${encodeURIComponent(action.path)}`;
+}
+
 /**
  * In-memory adapter for unit tests and UI development until Better Auth exists.
+ *
+ * Email local-parts that steer send:
+ * - `rate` → rate_limited
+ * - `network` → network_error
+ * - `resend-limit` → resend_limited after the first successful send
+ *
+ * Codes for verify (in addition to `acceptCode`, default 123456):
+ * - `000000` → success
+ * - `111111` → wrong_code
+ * - `222222` → expired
+ * - `333333` → locked
  */
 export function createFakeAuthClient(
   options: FakeAuthClientOptions = {},
@@ -122,7 +166,12 @@ export function createFakeAuthClient(
   let session: AuthSession | null = options.session ?? null;
   const acceptCode = options.acceptCode ?? "123456";
   const maxWrongAttempts = options.maxWrongAttempts ?? 5;
-  let wrongAttempts = 0;
+  const sendDelayMs = options.sendDelayMs ?? 400;
+  const verifyDelayMs = options.verifyDelayMs ?? 400;
+  const defaultResendCooldownSeconds =
+    options.defaultResendCooldownSeconds ?? 45;
+  const wrongAttemptsByEmail = new Map<string, number>();
+  const sendCountByEmail = new Map<string, number>();
   let lastSocialSignIn: SocialSignInInput | null = null;
 
   return {
@@ -136,22 +185,55 @@ export function createFakeAuthClient(
       return session;
     },
     async sendEmailCode(input) {
+      await delay(sendDelayMs);
       if (!input.turnstileToken) {
         return { ok: false, error: "captcha_failed" };
       }
       if (!input.email.includes("@")) {
         return { ok: false, error: "invalid_email" };
       }
-      wrongAttempts = 0;
-      return { ok: true, resendAvailableInSeconds: 60 };
+
+      const email = normalizeEmail(input.email);
+      const local = email.split("@")[0] ?? "";
+      if (local === "rate") {
+        return { ok: false, error: "rate_limited", retryAfterSeconds: 90 };
+      }
+      if (local === "network") {
+        return { ok: false, error: "network_error" };
+      }
+
+      if (local === "resend-limit") {
+        return { ok: false, error: "resend_limited", retryAfterSeconds: 180 };
+      }
+
+      const prior = sendCountByEmail.get(email) ?? 0;
+      sendCountByEmail.set(email, prior + 1);
+      wrongAttemptsByEmail.set(email, 0);
+      return {
+        ok: true,
+        resendAvailableInSeconds: defaultResendCooldownSeconds,
+      };
     },
     async verifyEmailCode(input) {
+      await delay(verifyDelayMs);
+      const email = normalizeEmail(input.email);
+      const wrongAttempts = wrongAttemptsByEmail.get(email) ?? 0;
+
       if (wrongAttempts >= maxWrongAttempts) {
         return { ok: false, error: "locked", retryAfterSeconds: 900 };
       }
-      if (input.code !== acceptCode) {
-        wrongAttempts += 1;
-        const attemptsLeft = Math.max(0, maxWrongAttempts - wrongAttempts);
+      if (input.code === "222222") {
+        return { ok: false, error: "expired" };
+      }
+      if (input.code === "333333") {
+        return { ok: false, error: "locked", retryAfterSeconds: 120 };
+      }
+
+      const accepted = input.code === acceptCode || input.code === "000000";
+      if (!accepted) {
+        const nextWrong = wrongAttempts + 1;
+        wrongAttemptsByEmail.set(email, nextWrong);
+        const attemptsLeft = Math.max(0, maxWrongAttempts - nextWrong);
         if (attemptsLeft === 0) {
           return { ok: false, error: "locked", retryAfterSeconds: 900 };
         }
@@ -159,8 +241,8 @@ export function createFakeAuthClient(
       }
 
       const user = buildUser({
-        id: `user_${input.email}`,
-        email: input.email,
+        id: `user_${email}`,
+        email,
         emailVerified: true,
       });
       session = {
@@ -169,27 +251,31 @@ export function createFakeAuthClient(
           Date.now() + 30 * 24 * 60 * 60 * 1000,
         ).toISOString(),
       };
-      wrongAttempts = 0;
+      wrongAttemptsByEmail.set(email, 0);
       return { ok: true, session };
     },
     async signInWithSocial(input) {
       lastSocialSignIn = input;
-      const action = pendingActionFromNext(input.next);
-      // Fake adapter does not hit a real provider; expose the sanitized callback.
       return {
         ok: true,
-        redirectUrl: `/api/auth/fake/${input.provider}?callbackURL=${encodeURIComponent(action.path)}`,
+        redirectUrl: socialRedirectUrl(input.provider, input.next),
       };
     },
     async signOut() {
       session = null;
+    },
+    getGoogleAuthUrl(next) {
+      return socialRedirectUrl("google", next);
+    },
+    getFacebookAuthUrl(next) {
+      return socialRedirectUrl("facebook", next);
     },
   };
 }
 
 /**
  * After a successful sign-in, resume the pending `next` destination.
- * Unsafe `next` values fall back to `/`.
+ * Unsafe `next` values fall back to `/` via {@link sanitizeNextPath}.
  */
 export function resumeAfterSignIn(
   next: string | null | undefined,
@@ -199,3 +285,6 @@ export function resumeAfterSignIn(
   resumePendingAction(action, navigate);
   return action;
 }
+
+/** App-wide default until a real Better Auth client is plugged in. */
+export const authClient: AuthClient = createFakeAuthClient();

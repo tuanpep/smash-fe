@@ -15,30 +15,58 @@ export function emailLocalPart(
   return match?.[1]?.toLowerCase() ?? null;
 }
 
-const DEFAULT_FALLBACK = "Member";
-const ULTIMATE_FALLBACK = "User";
+/** Matches theme `other.defaultNamePrefix` / `defaultNameSuffixLength`. */
+export const DEFAULT_NAME_PREFIX = "Player";
+export const DEFAULT_NAME_SUFFIX_LENGTH = 4;
+
+const SUFFIX_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+function suffixFromSeed(seed: string, length: number): string {
+  let hash = 2166136261;
+  for (let i = 0; i < seed.length; i += 1) {
+    hash ^= seed.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  let n = hash >>> 0;
+  let suffix = "";
+  for (let i = 0; i < length; i += 1) {
+    suffix += SUFFIX_ALPHABET[n % SUFFIX_ALPHABET.length]!;
+    n = Math.floor(n / SUFFIX_ALPHABET.length);
+  }
+  return suffix;
+}
+
+/**
+ * Default host-visible label: "Player" + a space + 4 non-email-derived chars.
+ * Seed should be a user id (or other non-mailbox token), never an email local-part alone.
+ */
+export function generateDefaultDisplayName(seed: string): string {
+  return `${DEFAULT_NAME_PREFIX} ${suffixFromSeed(seed, DEFAULT_NAME_SUFFIX_LENGTH)}`;
+}
 
 function safeFallback(preferred: string, local: string | null): string {
   if (local && preferred.toLowerCase() === local) {
-    return ULTIMATE_FALLBACK;
+    return generateDefaultDisplayName(`fallback:${local.length}`);
   }
   return preferred;
 }
 
 /**
  * Picks a safe display name. Rejects values that equal the email local-part
- * (case-insensitive). Falls back to a generic label when nothing else is usable.
+ * (case-insensitive). Falls back to "Player" + 4 chars when nothing else is usable.
  */
 export function resolveDisplayName(input: {
   name?: string | null;
   email?: string | null;
   fallback?: string;
+  /** Stable seed for the Player+4 fallback (prefer user id). */
+  seed?: string;
 }): string {
   const local = emailLocalPart(input.email);
-  const fallback = safeFallback(
-    input.fallback?.trim() || DEFAULT_FALLBACK,
-    local,
+  const generated = generateDefaultDisplayName(
+    input.seed ?? `id:${input.email ?? "anon"}`,
   );
+  const fallback = safeFallback(input.fallback?.trim() || generated, local);
   const name = input.name?.trim() ?? "";
 
   if (!name) {

@@ -107,10 +107,11 @@ describe("resume pending action after sign-in", () => {
     const session = await client.getSession();
     expect(session?.user.email).toBe("player@example.com");
     // Display name / initials must not expose the email local-part.
-    expect(session?.user.displayName.toLowerCase()).not.toContain("player");
-    expect(session?.user.initials.toLowerCase()).not.toBe("p");
-    expect(session?.user.displayName).toBe("Member");
-    expect(session?.user.initials).toBe("M");
+    // Fallback is "Player" + 4 chars (theme defaultNamePrefix/SuffixLength).
+    expect(session?.user.displayName).toMatch(/^Player [A-Z0-9]{4}$/);
+    expect(session?.user.displayName.toLowerCase()).not.toBe("player");
+    expect(session?.user.displayName).not.toContain("Member");
+    expect(session?.user.initials).toMatch(/^P[A-Z0-9]$/);
   });
 
   test("social sign-in callbackURL uses sanitized next only", async () => {

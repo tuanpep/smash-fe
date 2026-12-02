@@ -12,6 +12,9 @@
   }
 
   @media (width <= 48rem) {
+    /* Six 52px cells + gaps overflow 360px; keep touch-friendly ≥44px. */
+    --pin-input-size: 44px !important;
+
     & :global(input) {
       font-size: var(--smash-input-font-size-touch);
     }

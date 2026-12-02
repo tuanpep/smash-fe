@@ -1,0 +1,23 @@
+.verify {
+  min-height: var(--smash-touch-target);
+
+  @media (width <= 48rem) {
+    min-height: var(--smash-control-height-touch) !important;
+  }
+}
+
+.change-email {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--smash-control-height-touch);
+  align-self: flex-start;
+}
+
+.other-email {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--smash-touch-target);
+  align-self: center;
+}
