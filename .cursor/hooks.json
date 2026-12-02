@@ -15,6 +15,13 @@
         "timeout": 10,
         "failClosed": true
       }
+    ],
+    "stop": [
+      {
+        "command": "bash .cursor/hooks/check-on-stop.sh",
+        "timeout": 600,
+        "loop_limit": 3
+      }
     ]
   }
 }
