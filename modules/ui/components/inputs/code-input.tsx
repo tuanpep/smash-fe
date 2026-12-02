@@ -5,6 +5,8 @@ import { IconAlertCircle } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 import classes from "./code-input.module.css";
 
+const OTP_LENGTH = 6;
+
 export interface CodeInputProps {
   value: string;
   onChange: (value: string) => void;
@@ -12,8 +14,15 @@ export interface CodeInputProps {
   onResend?: () => void;
   resendLabel: string;
   resendingLabel: string;
-  ariaLabel: string;
+  /** Template for per-cell aria-label. Use `{n}` and `{total}` placeholders. */
+  digitLabelTemplate: string;
   resendCooldownSeconds?: number;
+}
+
+function formatDigitLabel(template: string, n: number, total: number) {
+  return template
+    .replaceAll("{n}", String(n))
+    .replaceAll("{total}", String(total));
 }
 
 export function CodeInput({
@@ -23,7 +32,7 @@ export function CodeInput({
   onResend,
   resendLabel,
   resendingLabel,
-  ariaLabel,
+  digitLabelTemplate,
   resendCooldownSeconds = 0,
 }: CodeInputProps) {
   const [cooldown, setCooldown] = useState(resendCooldownSeconds);
@@ -47,7 +56,7 @@ export function CodeInput({
       <PinInput
         value={value}
         onChange={onChange}
-        length={6}
+        length={OTP_LENGTH}
         oneTimeCode
         type="number"
         inputMode="numeric"
@@ -59,7 +68,13 @@ export function CodeInput({
             height: "52px",
           },
         }}
-        aria-label={ariaLabel}
+        getInputProps={(index) => ({
+          "aria-label": formatDigitLabel(
+            digitLabelTemplate,
+            index + 1,
+            OTP_LENGTH,
+          ),
+        })}
       />
       {error && (
         <Group gap="xs" role="alert">

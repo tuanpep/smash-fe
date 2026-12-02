@@ -7,30 +7,27 @@ import { CodeInput } from "./code-input";
 
 afterEach(cleanup);
 
-test("renders with correct aria-label", () => {
-  render(
-    <CodeInput
-      value=""
-      onChange={() => {}}
-      ariaLabel="Verification code"
-      resendLabel="Resend"
-      resendingLabel="Sent"
-    />,
-  );
-  const input = screen.getByLabelText("Verification code");
-  expect(input).toBeInTheDocument();
+const defaultLabels = {
+  resendLabel: "Resend",
+  resendingLabel: "Sent",
+  digitLabelTemplate: "digit {n} of {total}",
+};
+
+test("renders six distinct per-cell aria-labels", () => {
+  render(<CodeInput value="" onChange={() => {}} {...defaultLabels} />);
+
+  for (let n = 1; n <= 6; n++) {
+    expect(screen.getByLabelText(`digit ${n} of 6`)).toBeInTheDocument();
+  }
+
+  const labels = [1, 2, 3, 4, 5, 6].map((n) => `digit ${n} of 6`);
+  expect(new Set(labels).size).toBe(6);
 });
 
 test("calls onChange when value changes", () => {
   const handleChange = vi.fn();
   const { container } = render(
-    <CodeInput
-      value=""
-      onChange={handleChange}
-      ariaLabel="Code"
-      resendLabel="Resend"
-      resendingLabel="Sent"
-    />,
+    <CodeInput value="" onChange={handleChange} {...defaultLabels} />,
   );
   const input = container.querySelector("input");
   if (input) {
@@ -45,9 +42,7 @@ test("displays error message with alert role", () => {
       value=""
       onChange={() => {}}
       error="Invalid code"
-      ariaLabel="Code"
-      resendLabel="Resend"
-      resendingLabel="Sent"
+      {...defaultLabels}
     />,
   );
   const alert = screen.getByRole("alert");
@@ -61,9 +56,9 @@ test("shows resend button when onResend is provided", () => {
       value=""
       onChange={() => {}}
       onResend={() => {}}
-      ariaLabel="Code"
       resendLabel="Resend code"
       resendingLabel="Code sent"
+      digitLabelTemplate="digit {n} of {total}"
     />,
   );
   expect(
@@ -77,9 +72,7 @@ test("disables resend button during cooldown", () => {
       value=""
       onChange={() => {}}
       onResend={() => {}}
-      ariaLabel="Code"
-      resendLabel="Resend"
-      resendingLabel="Sent"
+      {...defaultLabels}
       resendCooldownSeconds={60}
     />,
   );
@@ -93,9 +86,7 @@ test("timer has aria-live=off", () => {
       value=""
       onChange={() => {}}
       onResend={() => {}}
-      ariaLabel="Code"
-      resendLabel="Resend"
-      resendingLabel="Sent"
+      {...defaultLabels}
       resendCooldownSeconds={30}
     />,
   );

@@ -1,7 +1,13 @@
 .pin-input {
+  & :global(input) {
+    width: 52px !important;
+    height: 52px !important;
+  }
+
   @media (width <= 48rem) {
     & :global(input) {
-      height: var(--smash-control-height-touch) !important;
+      width: 52px !important;
+      height: 52px !important;
       font-size: var(--smash-input-font-size-touch) !important;
     }
   }
