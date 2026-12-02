@@ -224,6 +224,7 @@ export default function DevUIPage() {
             opened={sheetOpened}
             onClose={() => setSheetOpened(false)}
             title="Example Sheet"
+            closeLabel="Close"
           >
             <Stack gap="md">
               <p>This is a bottom sheet on mobile, modal on desktop.</p>
