@@ -1,6 +1,6 @@
 # Account (auth + HTTP)
 
-**Status:** not on disk — `keycloak-js` is in `package.json`; wire-up lives in `modules/account/` when workspace starts. Replace _TBD_ in the same PR as implementation.
+**Status:** not on disk — wire-up lives in `modules/account/` when workspace starts. Replace _TBD_ in the same PR as implementation.
 
 [placement](placement.md) · [boundaries](boundaries.md) · env: `app/env.ts`
 
@@ -17,13 +17,13 @@ modules/account/
   components/           # optional client OIDC/login UI ("use client")
 ```
 
-| Consumer                 | Uses                                                    |
-| ------------------------ | ------------------------------------------------------- |
-| `actions.ts`, `route.ts` | `getSession()` then `apiFetch`                          |
-| TanStack `queryFn`       | `apiFetch` URL or thin route — never raw user URLs      |
-| Client login redirect    | `keycloak-js` only inside `modules/account/components/` |
+| Consumer                 | Uses                                                  |
+| ------------------------ | ----------------------------------------------------- |
+| `actions.ts`, `route.ts` | `getSession()` then `apiFetch`                        |
+| TanStack `queryFn`       | `apiFetch` URL or thin route — never raw user URLs    |
+| Client login redirect    | OIDC client only inside `modules/account/components/` |
 
-## Env (_TBD_ names when Keycloak is configured)
+## Env (_TBD_ names when auth is configured)
 
 Add server (and only safe client) vars via **`app/env.ts`** + Zod — never ad hoc `process.env`. No `NEXT_PUBLIC_` for secrets. Document in `.env.example` in the same PR.
 
@@ -35,10 +35,10 @@ Typical server keys (adjust to your IdP): issuer, client id, client secret, inte
 - Attaches credentials from `getSession()`; maps 401/403 to explicit return types or `notFound()` at page level — no silent anonymous fallback in production.
 - Tests mock **`apiFetch`** at module boundary ([testing](testing.md)).
 
-## Keycloak
+## Auth
 
-- Browser: `keycloak-js` init/login/logout in account components; tokens stay out of client props to record screens.
-- Server: validate session for RSC and Server Actions independently of client Keycloak state.
+- Browser: OIDC client init/login/logout in account components; tokens stay out of client props to record screens.
+- Server: validate session for RSC and Server Actions independently of client auth state.
 
 No production E2E auth bypass in env ([boundaries](boundaries.md)).
 
