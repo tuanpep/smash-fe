@@ -67,7 +67,7 @@ test("dismiss button meets touch target size", () => {
   expect(style).toContain("min-width: 44px");
 });
 
-test("progressbar has correct accessibility attributes", () => {
+test("progressbar has correct accessibility attributes on the role node", () => {
   render(
     <ProfileCompletenessCard
       value={30}
@@ -85,4 +85,8 @@ test("progressbar has correct accessibility attributes", () => {
   );
   expect(progressbar).toHaveAttribute("aria-valuemin", "0");
   expect(progressbar).toHaveAttribute("aria-valuemax", "100");
+  expect(progressbar).toHaveAttribute("aria-valuenow", "30");
+  // Accessible name must live on the same node as role=progressbar
+  // (Mantine Section), not a wrapper without the role.
+  expect(progressbar.getAttribute("role")).toBe("progressbar");
 });

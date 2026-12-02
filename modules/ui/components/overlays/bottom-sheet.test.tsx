@@ -9,7 +9,12 @@ afterEach(cleanup);
 
 test("renders with title", () => {
   render(
-    <BottomSheet opened={true} onClose={() => {}} title="Sheet Title">
+    <BottomSheet
+      opened={true}
+      onClose={() => {}}
+      title="Sheet Title"
+      closeLabel="Close"
+    >
       <div>Content</div>
     </BottomSheet>,
   );
@@ -18,7 +23,12 @@ test("renders with title", () => {
 
 test("renders children when opened", () => {
   render(
-    <BottomSheet opened={true} onClose={() => {}} title="Title">
+    <BottomSheet
+      opened={true}
+      onClose={() => {}}
+      title="Title"
+      closeLabel="Close"
+    >
       <div>Test Content</div>
     </BottomSheet>,
   );
@@ -27,14 +37,19 @@ test("renders children when opened", () => {
 
 test("does not render when closed", () => {
   render(
-    <BottomSheet opened={false} onClose={() => {}} title="Title">
+    <BottomSheet
+      opened={false}
+      onClose={() => {}}
+      title="Title"
+      closeLabel="Close"
+    >
       <div>Hidden Content</div>
     </BottomSheet>,
   );
   expect(screen.queryByText("Hidden Content")).not.toBeInTheDocument();
 });
 
-test("close button meets touch target size and has an accessible name", () => {
+test("close button has accessible name and meets touch target size", () => {
   render(
     <BottomSheet
       opened={true}
@@ -57,6 +72,7 @@ test("enables Escape and backdrop dismiss and focuses the title", async () => {
       opened={true}
       onClose={() => {}}
       title="Title"
+      closeLabel="Close"
       data-testid="sheet"
     >
       <div>Content</div>

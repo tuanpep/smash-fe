@@ -8,6 +8,7 @@ import {
   Text,
   Title,
 } from "@mantine/core";
+import type { ReactNode } from "react";
 
 export interface ProfileCompletenessCardProps {
   value: number;
@@ -16,6 +17,8 @@ export interface ProfileCompletenessCardProps {
   ariaLabel: string;
   onDismiss?: () => void;
   dismissAriaLabel: string;
+  /** Optional chips or actions (e.g. missing-field shortcuts). */
+  children?: ReactNode;
 }
 
 export function ProfileCompletenessCard({
@@ -25,9 +28,15 @@ export function ProfileCompletenessCard({
   ariaLabel,
   onDismiss,
   dismissAriaLabel,
+  children,
 }: ProfileCompletenessCardProps) {
   return (
-    <Paper withBorder p="md" pos="relative">
+    <Paper
+      withBorder
+      p="md"
+      pos="relative"
+      data-testid="profile-completeness-card"
+    >
       <Stack gap="sm" pr={onDismiss ? 36 : 0}>
         <Title order={6}>{title}</Title>
         {description && (
@@ -35,14 +44,12 @@ export function ProfileCompletenessCard({
             {description}
           </Text>
         )}
-        <Progress
-          value={value}
-          aria-label={ariaLabel}
-          aria-valuenow={value}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          role="progressbar"
-        />
+        {/*
+          Do not put role/aria-value* on Progress root — Mantine places
+          role=progressbar on Progress.Section; aria-label must live there too.
+        */}
+        <Progress value={value} aria-label={ariaLabel} />
+        {children}
       </Stack>
       {onDismiss && (
         <CloseButton

@@ -9,8 +9,8 @@ export interface BottomSheetProps {
   onClose: () => void;
   title: ReactNode;
   children: ReactNode;
-  /** Accessible name for the X close control (default "Close"). */
-  closeLabel?: string;
+  /** Accessible name for the built-in close control (required for axe button-name). */
+  closeLabel: string;
   /** Optional test id on the sheet body. */
   "data-testid"?: string;
 }
@@ -20,7 +20,7 @@ export function BottomSheet({
   onClose,
   title,
   children,
-  closeLabel = "Close",
+  closeLabel,
   "data-testid": dataTestId,
 }: BottomSheetProps) {
   const theme = useMantineTheme();
