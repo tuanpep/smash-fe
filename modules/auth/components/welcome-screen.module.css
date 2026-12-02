@@ -1,0 +1,26 @@
+.input {
+  @media (width <= 48rem) {
+    min-height: var(--smash-control-height-touch) !important;
+    font-size: var(--smash-input-font-size-touch) !important;
+  }
+}
+
+.submit {
+  min-height: var(--smash-touch-target);
+
+  @media (width <= 48rem) {
+    min-height: var(--smash-control-height-touch) !important;
+  }
+}
+
+.browse {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--smash-touch-target);
+  align-self: center;
+}
+
+.terms {
+  text-align: center;
+}

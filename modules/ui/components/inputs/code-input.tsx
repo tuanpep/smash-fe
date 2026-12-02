@@ -1,73 +1,86 @@
 "use client";
 
 import { Button, Group, PinInput, Stack, Text } from "@mantine/core";
-import { useEffect, useState } from "react";
+
 import classes from "./code-input.module.css";
 
 export interface CodeInputProps {
   value: string;
   onChange: (value: string) => void;
+  onComplete?: (value: string) => void;
   error?: string;
   onResend?: () => void;
   resendLabel?: string;
-  resendingLabel?: string;
+  /** Label shown while cooldown is active; receives remaining seconds. */
+  resendCooldownLabel?: (seconds: number) => string;
+  /**
+   * Remaining resend cooldown in seconds, driven by the API response.
+   * When > 0 the resend control is disabled and shows the countdown.
+   */
+  cooldownSeconds?: number;
+  disabled?: boolean;
+  autoFocus?: boolean;
   ariaLabel?: string;
+  /** Accessible name for the pin group (fieldset / group label). */
+  groupLabel?: string;
+  showResend?: boolean;
 }
 
 export function CodeInput({
   value,
   onChange,
+  onComplete,
   error,
   onResend,
   resendLabel = "Resend code",
-  resendingLabel = "Code sent",
+  resendCooldownLabel,
+  cooldownSeconds = 0,
+  disabled = false,
+  autoFocus = false,
   ariaLabel = "Verification code digit",
+  groupLabel,
+  showResend = true,
 }: CodeInputProps) {
-  const [cooldown, setCooldown] = useState(0);
-
-  useEffect(() => {
-    if (cooldown > 0) {
-      const timer = setTimeout(() => setCooldown(cooldown - 1), 1000);
-      return () => clearTimeout(timer);
-    }
-  }, [cooldown]);
-
-  const handleResend = () => {
-    if (onResend && cooldown === 0) {
-      onResend();
-      setCooldown(60);
-    }
-  };
+  const coolingDown = cooldownSeconds > 0;
+  // Pin disable must not block Resend (e.g. expired codes still allow resend).
+  const resendDisabled = coolingDown || !onResend;
 
   return (
     <Stack gap="xs">
       <PinInput
         value={value}
         onChange={onChange}
+        onComplete={onComplete}
         length={6}
         oneTimeCode
         type="number"
         inputMode="numeric"
         error={!!error}
-        aria-label={ariaLabel}
+        disabled={disabled}
+        autoFocus={autoFocus}
+        ariaLabel={groupLabel ?? ariaLabel}
         className={classes["pin-input"]}
+        data-testid="auth-code-pin"
       />
       {error && (
-        <Text c="error" size="sm">
+        <Text c="error" size="sm" role="alert" data-testid="auth-code-error">
           {error}
         </Text>
       )}
-      {onResend && (
+      {showResend && onResend && (
         <Group justify="center">
           <Button
             variant="subtle"
-            onClick={handleResend}
-            disabled={cooldown > 0}
+            onClick={onResend}
+            disabled={resendDisabled}
             className={classes.button}
+            data-testid="auth-code-resend"
           >
-            {cooldown > 0 ? (
-              <span role="timer" aria-live="polite">
-                {resendingLabel} ({cooldown}s)
+            {coolingDown ? (
+              <span role="timer" aria-live="off">
+                {resendCooldownLabel
+                  ? resendCooldownLabel(cooldownSeconds)
+                  : `${resendLabel} (${cooldownSeconds}s)`}
               </span>
             ) : (
               resendLabel
