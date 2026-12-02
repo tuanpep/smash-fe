@@ -10,56 +10,52 @@ const facebookLoginEnabled =
 export const env = createEnv({
   server: {
     NODE_ENV: z.enum(["development", "test", "production"]),
-    AUTH_SECRET: z
-      .string()
-      .min(32)
-      .default(
-        isDev || isTest
-          ? "dev-secret-at-least-32-chars-long-for-local-development"
-          : "",
-      ),
-    GOOGLE_CLIENT_ID: z
-      .string()
-      .min(1)
-      .default(isDev || isTest ? "dev-google-client-id" : ""),
-    GOOGLE_CLIENT_SECRET: z
-      .string()
-      .min(1)
-      .default(isDev || isTest ? "dev-google-client-secret" : ""),
+    AUTH_SECRET:
+      isDev || isTest
+        ? z
+            .string()
+            .min(32)
+            .default("dev-secret-at-least-32-chars-long-for-local-development")
+        : z.string().min(32),
+    GOOGLE_CLIENT_ID:
+      isDev || isTest
+        ? z.string().min(1).default("dev-google-client-id")
+        : z.string().min(1),
+    GOOGLE_CLIENT_SECRET:
+      isDev || isTest
+        ? z.string().min(1).default("dev-google-client-secret")
+        : z.string().min(1),
     FACEBOOK_CLIENT_ID: facebookLoginEnabled
-      ? z
-          .string()
-          .min(1)
-          .default(isDev || isTest ? "dev-facebook-client-id" : "")
+      ? isDev || isTest
+        ? z.string().min(1).default("dev-facebook-client-id")
+        : z.string().min(1)
       : z.string().optional(),
     FACEBOOK_CLIENT_SECRET: facebookLoginEnabled
-      ? z
-          .string()
-          .min(1)
-          .default(isDev || isTest ? "dev-facebook-client-secret" : "")
+      ? isDev || isTest
+        ? z.string().min(1).default("dev-facebook-client-secret")
+        : z.string().min(1)
       : z.string().optional(),
-    TURNSTILE_SECRET_KEY: z
-      .string()
-      .min(1)
-      .default(isDev || isTest ? "1x0000000000000000000000000000000AA" : ""),
-    INTERNAL_HMAC_SECRET: z
-      .string()
-      .min(32)
-      .default(
-        isDev || isTest
-          ? "dev-hmac-secret-at-least-32-chars-long-for-local"
-          : "",
-      ),
+    TURNSTILE_SECRET_KEY:
+      isDev || isTest
+        ? z.string().min(1).default("1x0000000000000000000000000000000AA")
+        : z.string().min(1),
+    INTERNAL_HMAC_SECRET:
+      isDev || isTest
+        ? z
+            .string()
+            .min(32)
+            .default("dev-hmac-secret-at-least-32-chars-long-for-local")
+        : z.string().min(32),
   },
   client: {
-    NEXT_PUBLIC_API_BASE_URL: z
-      .string()
-      .url()
-      .default(isDev || isTest ? "http://localhost:3001" : ""),
-    NEXT_PUBLIC_TURNSTILE_SITE_KEY: z
-      .string()
-      .min(1)
-      .default(isDev || isTest ? "1x00000000000000000000AA" : ""),
+    NEXT_PUBLIC_API_BASE_URL:
+      isDev || isTest
+        ? z.string().url().default("http://localhost:3001")
+        : z.string().url(),
+    NEXT_PUBLIC_TURNSTILE_SITE_KEY:
+      isDev || isTest
+        ? z.string().min(1).default("1x00000000000000000000AA")
+        : z.string().min(1),
     NEXT_PUBLIC_FACEBOOK_LOGIN_ENABLED: z
       .enum(["true", "false"])
       .default("false")
@@ -73,4 +69,25 @@ export const env = createEnv({
   },
   skipValidation: false,
   emptyStringAsUndefined: true,
+  onValidationError: (error) => {
+    const failedVars: string[] = [];
+
+    // Extract variable names from the zod error array
+    if (Array.isArray(error)) {
+      error.forEach((err) => {
+        if (err.path && err.path.length > 0) {
+          failedVars.push(err.path[0] as string);
+        }
+      });
+    }
+
+    if (failedVars.length > 0) {
+      throw new Error(
+        `Invalid environment variables: ${failedVars.join(", ")}. Check your environment configuration.`,
+      );
+    }
+
+    // If we can't extract variable names, throw the original error
+    throw error;
+  },
 });
