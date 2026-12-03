@@ -4,10 +4,19 @@
     "languageError": "Không thể đổi ngôn ngữ. Vui lòng thử lại.",
     "lightTheme": "Chuyển sang giao diện sáng",
     "darkTheme": "Chuyển sang giao diện tối",
-    "skipToContent": "Chuyển đến nội dung chính"
+    "skipToContent": "Chuyển đến nội dung chính",
+    "menu": "Menu",
+    "settings": "Cài đặt",
+    "nav": {
+      "discover": "Khám phá",
+      "myMatches": "Trận của tôi",
+      "create": "Tạo",
+      "community": "Cộng đồng",
+      "profile": "Hồ sơ"
+    }
   },
   "Home": {
-    "title": "Bảng tin",
+    "title": "Khám phá",
     "empty": "Chưa có nội dung."
   },
   "Common": {
@@ -201,19 +210,28 @@
   },
   "Match": {
     "feed": {
-      "title": "Trận đấu",
+      "title": "Khám phá",
       "areaLabel": "Khu vực",
       "levelLabel": "Trình độ",
       "allLevels": "Mọi trình độ",
       "listLabel": "Danh sách trận",
       "emptyTitle": "Chưa có trận nào ở khu vực này",
-      "changeArea": "Đổi khu vực",
+      "emptyFilteredTitle": "Không có trận khớp bộ lọc này",
+      "changeArea": "Xem mọi khu vực",
+      "clearFilters": "Xóa bộ lọc",
       "errorTitle": "Không tải được danh sách trận",
       "welcome": "Chào mừng, {name}!",
       "welcomeAction": "Hồ sơ",
       "create": "Tạo trận",
       "profile": "Mở hồ sơ",
-      "areaAll": "Tất cả"
+      "areaAll": "Tất cả",
+      "followingOnly": "Đang theo dõi",
+      "activityTitle": "Quanh bạn",
+      "activityEmpty": "Chưa có hoạt động gần đây.",
+      "filtersTitle": "Bộ lọc",
+      "openFilters": "Mở bộ lọc",
+      "openActivity": "Mở hoạt động",
+      "composerPlaceholder": "Tạo trận — sân, giờ, trình độ…"
     },
     "card": {
       "schedule": "{day} · {start}–{end}",
@@ -237,6 +255,7 @@
       "players": "Người chơi ({joined}/{total})",
       "hostMatches": "{count, plural, one {# trận đã tổ chức} other {# trận đã tổ chức}}",
       "follow": "Theo dõi",
+      "following": "Đang theo dõi",
       "guestTag": "Khách",
       "you": "Bạn",
       "noteLabel": "Ghi chú của host",
@@ -244,12 +263,15 @@
       "join": "Tham gia",
       "signInToJoin": "Đăng nhập để tham gia",
       "joined": "Bạn đã tham gia",
+      "waitlist": "Vào danh sách chờ",
+      "waitlisted": "Bạn đang trong danh sách chờ",
       "verifyToJoin": "Xác minh email để tham gia",
       "loadingLabel": "Đang tải trận",
       "errorTitle": "Không tải được trận này",
       "gateTitle": "Cần có tài khoản",
       "gateBody": "Tạo tài khoản để theo dõi host và người chơi.",
-      "gateCta": "Đăng nhập hoặc tạo tài khoản"
+      "gateCta": "Đăng nhập hoặc tạo tài khoản",
+      "hostProfile": "Xem hồ sơ chủ trận"
     },
     "roster": {
       "title": "Người chơi",
@@ -258,6 +280,7 @@
       "mail": "Gửi email",
       "emptyTitle": "Chưa có ai tham gia",
       "share": "Chia sẻ trận",
+      "shareCopied": "Đã sao chép đường dẫn",
       "mailSr": "Gửi email cho {name}",
       "emailNote": "Chỉ bạn thấy email của khách, đến hết {date} (7 ngày sau trận). Sau đó email bị ẩn.",
       "emailMasked": "Email của khách đã bị ẩn vì đã quá 7 ngày sau trận.",
@@ -389,5 +412,117 @@
     "doneTitle": "Đã đăng nhập",
     "doneBody": "Đã lưu {count, plural, one {# lượt tham gia} other {# lượt tham gia}} vào tài khoản của bạn.",
     "doneCta": "Xem trận"
+  },
+  "Me": {
+    "title": "Trận của tôi",
+    "tabs": {
+      "upcoming": "Sắp tới",
+      "hosted": "Đã tổ chức",
+      "past": "Đã qua"
+    },
+    "emptyUpcoming": "Chưa có trận sắp tới",
+    "emptyHosted": "Bạn chưa tổ chức trận nào",
+    "emptyPast": "Chưa có trận đã qua",
+    "browse": "Khám phá trận",
+    "create": "Tạo trận",
+    "loadingLabel": "Đang tải trận của bạn"
+  },
+  "CreateMatch": {
+    "title": "Tạo trận",
+    "steps": {
+      "when": "Thời gian & địa điểm",
+      "details": "Trình độ & chỗ",
+      "notes": "Ghi chú",
+      "review": "Xem lại"
+    },
+    "venueLabel": "Sân",
+    "venuePlaceholder": "Tên sân hoặc CLB",
+    "venueRequired": "Nhập tên sân",
+    "areaLabel": "Khu vực",
+    "areaRequired": "Chọn khu vực",
+    "dayLabel": "Ngày",
+    "startLabel": "Bắt đầu",
+    "endLabel": "Kết thúc",
+    "levelMinLabel": "Trình độ từ",
+    "levelMaxLabel": "Trình độ đến",
+    "spotsLabel": "Tổng số chỗ",
+    "spotsRequired": "Nhập số chỗ",
+    "priceLabel": "Giá mỗi người",
+    "pricePlaceholder": "80.000đ",
+    "guestOkLabel": "Khách có thể tham gia không cần tài khoản",
+    "noteLabel": "Ghi chú của host",
+    "notePlaceholder": "Số sân, mang theo gì…",
+    "next": "Tiếp tục",
+    "back": "Quay lại",
+    "publish": "Đăng trận",
+    "publishing": "Đang đăng",
+    "publishError": "Không đăng được. Thử lại.",
+    "reviewVenue": "Sân",
+    "reviewSchedule": "Lịch",
+    "reviewLevel": "Trình độ",
+    "reviewSpots": "Chỗ",
+    "reviewPrice": "Giá"
+  },
+  "People": {
+    "title": "Cộng đồng",
+    "searchLabel": "Tìm người chơi",
+    "searchPlaceholder": "Tên",
+    "tabs": {
+      "all": "Tất cả",
+      "following": "Đang theo dõi"
+    },
+    "empty": "Không tìm thấy người chơi",
+    "emptyFollowing": "Bạn chưa theo dõi ai",
+    "loadingLabel": "Đang tải cộng đồng",
+    "areaLabel": "Khu vực",
+    "levelLabel": "Trình độ",
+    "areaAll": "Mọi khu vực",
+    "levelAll": "Mọi trình độ",
+    "hostedCount": "{count, plural, one {# trận đã tổ chức} other {# trận đã tổ chức}}",
+    "profile": {
+      "back": "Quay lại cộng đồng",
+      "recentMatches": "Trận gần đây",
+      "emptyMatches": "Chưa có trận gần đây",
+      "follow": "Theo dõi",
+      "following": "Đang theo dõi",
+      "loadingLabel": "Đang tải hồ sơ",
+      "errorTitle": "Không tải được hồ sơ này"
+    }
+  },
+  "Activity": {
+    "hosted": "{name} đã tổ chức trận tại {venue}",
+    "joined": "{name} đã tham gia {venue}",
+    "followed": "Bạn đã theo dõi {name}",
+    "empty": "Chưa có hoạt động gần đây"
+  },
+  "Reputation": {
+    "title": "Độ tin cậy",
+    "reliability": {
+      "attended": "{count, plural, one {# có mặt} other {# có mặt}}",
+      "absent": "{count, plural, one {# vắng} other {# vắng}}",
+      "lateCancels": "{count, plural, one {# hủy muộn} other {# hủy muộn}}"
+    },
+    "rating": {
+      "insufficient": "Chưa đủ số trận",
+      "onTime": "Đúng giờ {rate}",
+      "courtAsPosted": "Đúng bài đăng {rate}",
+      "fair": "Chơi công bằng {rate}"
+    },
+    "prompt": {
+      "title": "Đánh giá chủ sân",
+      "body": "Trận với {host} thế nào?",
+      "cta": "Đánh giá"
+    },
+    "sheet": {
+      "title": "Đánh giá chủ sân",
+      "subtitle": "{host} · {venue}",
+      "onTime": "Bắt đầu đúng giờ",
+      "courtAsPosted": "Sân và giá đúng bài đăng",
+      "fair": "Chơi công bằng",
+      "submit": "Gửi",
+      "saving": "Đang lưu",
+      "skip": "Bỏ qua",
+      "error": "Không lưu được. Thử lại."
+    }
   }
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { Button, Text } from "@mantine/core";
+import { IconPlus } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
 import { useMemo, useRef, useState } from "react";
 
@@ -65,7 +66,7 @@ export function HostPromptGate({
       <Button
         ref={openerRef}
         data-testid="prompt-host-trigger"
-        fullWidth
+        leftSection={<IconPlus size={16} stroke={2} />}
         loading={state.status === "checking" || saving}
         onClick={() => {
           void requestCreate();

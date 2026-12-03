@@ -4,7 +4,7 @@ import { Button, Stack, Text } from "@mantine/core";
 import { useTranslations } from "next-intl";
 
 import { BottomSheet } from "@/modules/ui/components/overlays/bottom-sheet";
-import type { LevelId } from "@/modules/ui/theme/smash-tokens";
+import type { LevelId } from "@/lib/theme/smash-tokens";
 
 export type MismatchSheetProps = {
   opened: boolean;

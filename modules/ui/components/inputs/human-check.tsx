@@ -73,9 +73,9 @@ export function HumanCheck({
           <Anchor
             href={signInHref}
             style={{
-              minHeight: 44,
+              minHeight: "var(--smash-touch-target)",
               display: "inline-block",
-              lineHeight: "44px",
+              lineHeight: "var(--smash-touch-target)",
             }}
           >
             {signInText}

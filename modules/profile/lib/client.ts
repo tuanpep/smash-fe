@@ -1,7 +1,7 @@
 import {
   initialsFromDisplayName,
   resolveDisplayName,
-} from "@/modules/auth/lib/display-name";
+} from "@/lib/display-name";
 
 import { computeProfileCompleteness } from "./completeness";
 import { buildProfilePatch, isEmptyPatch } from "./patch";

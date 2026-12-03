@@ -2,7 +2,7 @@
 
 import { Drawer, Modal, Text, useMantineTheme } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 
 export interface BottomSheetProps {
   opened: boolean;
@@ -26,26 +26,13 @@ export function BottomSheet({
   const theme = useMantineTheme();
   const isMobile = useMediaQuery(`(max-width: ${theme.breakpoints.sm})`);
   const titleId = useId();
-  const titleRef = useRef<HTMLDivElement>(null);
   const closeButtonProps = {
     "aria-label": closeLabel,
   } as const;
 
-  function focusTitle() {
-    titleRef.current?.focus();
-  }
-
-  useEffect(() => {
-    if (!opened) {
-      return;
-    }
-    const timer = window.setTimeout(focusTitle, 50);
-    return () => window.clearTimeout(timer);
-  }, [opened]);
-
+  // data-autofocus tells Mantine FocusTrap to land here instead of the close button.
   const titleNode = (
     <Text
-      ref={titleRef}
       component="div"
       id={titleId}
       role="heading"
@@ -53,6 +40,7 @@ export function BottomSheet({
       tabIndex={-1}
       fw={600}
       size="lg"
+      data-autofocus
       data-testid={dataTestId ? `${dataTestId}-title` : undefined}
       style={{ outline: "none" }}
     >
@@ -61,7 +49,6 @@ export function BottomSheet({
   );
 
   const body = <div data-testid={dataTestId}>{children}</div>;
-  const transitionProps = { onEntered: focusTitle };
 
   if (isMobile) {
     return (
@@ -76,7 +63,6 @@ export function BottomSheet({
         closeOnClickOutside
         closeButtonProps={closeButtonProps}
         aria-labelledby={titleId}
-        transitionProps={transitionProps}
         styles={{
           body: {
             maxHeight: theme.other.sheetMaxHeight,
@@ -108,7 +94,6 @@ export function BottomSheet({
       closeOnClickOutside
       closeButtonProps={closeButtonProps}
       aria-labelledby={titleId}
-      transitionProps={transitionProps}
       styles={{
         body: {
           maxHeight: theme.other.sheetMaxHeight,

@@ -1,10 +1,11 @@
 "use client";
 
 import { Button, Text } from "@mantine/core";
+import { IconBallTennis } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
 import { useMemo, useRef, useState } from "react";
 
-import type { LevelId } from "@/modules/ui/theme/smash-tokens";
+import type { LevelId } from "@/lib/theme/smash-tokens";
 
 import type { JoinErrorCode } from "../client";
 import { createJoinFlowController, type JoinFlowState } from "../lib/join-flow";
@@ -181,6 +182,7 @@ export function JoinPromptGate({
         ref={openerRef}
         data-testid={triggerTestId}
         fullWidth
+        leftSection={<IconBallTennis size={16} stroke={1.8} />}
         loading={busy || state.status === "checking" || saving}
         onClick={() => {
           void startJoin();

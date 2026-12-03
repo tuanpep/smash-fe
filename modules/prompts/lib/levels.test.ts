@@ -1,11 +1,8 @@
 import { expect, test } from "vitest";
 
-import {
-  hasLevelRange,
-  isLevelInRange,
-  levelFromApi,
-  levelToApi,
-} from "./levels";
+import { hasLevelRange, isLevelInRange } from "@/lib/theme/level-range";
+
+import { levelFromApi, levelToApi } from "./levels";
 
 test("maps LevelId to API snake_case and back", () => {
   expect(levelToApi("tbMinus")).toBe("tb_minus");

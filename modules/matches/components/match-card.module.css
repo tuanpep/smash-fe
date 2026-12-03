@@ -1,0 +1,126 @@
+.post {
+  color: inherit;
+  text-decoration: none;
+  display: block;
+  border-radius: 0;
+  border: none;
+  border-bottom: 1px solid var(--antd-color-border);
+  background: transparent;
+  padding: var(--mantine-spacing-md);
+  text-align: start;
+  transition: background-color var(--antd-motion-duration-mid)
+    var(--antd-motion-ease);
+}
+
+.post:hover {
+  background-color: var(--antd-color-fill-alter);
+  border-color: var(--antd-color-border);
+}
+
+.post:focus-visible {
+  outline: var(--smash-focus-ring);
+  outline-offset: -2px;
+}
+
+.post-inner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--mantine-spacing-sm);
+}
+
+.post-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.post-header {
+  min-width: 0;
+}
+
+.headline {
+  font-size: var(--mantine-font-size-md);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.embed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-sm);
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+  border: 1px solid var(--antd-color-border);
+  border-radius: var(--mantine-radius-lg);
+  background: var(--antd-color-fill-alter);
+}
+
+.embed-meta {
+  row-gap: var(--mantine-spacing-xs);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  min-width: 0;
+  color: var(--antd-color-text-secondary);
+}
+
+.action-row {
+  color: var(--antd-color-text-secondary);
+}
+
+.cta {
+  color: var(--mantine-color-blue-6);
+  flex-shrink: 0;
+}
+
+.feed-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: var(--mantine-spacing-md);
+  border-bottom: 1px solid var(--antd-color-border);
+  background: color-mix(
+    in srgb,
+    var(--antd-color-bg-container) 92%,
+    transparent
+  );
+  backdrop-filter: blur(10px);
+}
+
+.composer {
+  border-bottom: 1px solid var(--antd-color-border);
+  padding-block: var(--mantine-spacing-md);
+}
+
+.filters {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: color-mix(
+    in srgb,
+    var(--antd-color-bg-container) 92%,
+    transparent
+  );
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--antd-color-border);
+  padding-block: var(--mantine-spacing-xs);
+}
+
+.stream {
+  overflow: hidden;
+  background: var(--antd-color-bg-container);
+}
+
+.composer-hint {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  min-height: 2rem;
+  color: var(--mantine-color-dimmed);
+}
+
+.meta {
+  color: var(--antd-color-text-secondary);
+}

@@ -4,10 +4,19 @@
     "languageError": "Could not change language. Please try again.",
     "lightTheme": "Switch to light theme",
     "darkTheme": "Switch to dark theme",
-    "skipToContent": "Skip to main content"
+    "skipToContent": "Skip to main content",
+    "menu": "Menu",
+    "settings": "Settings",
+    "nav": {
+      "discover": "Discover",
+      "myMatches": "My matches",
+      "create": "Create",
+      "community": "Community",
+      "profile": "Profile"
+    }
   },
   "Home": {
-    "title": "Feed",
+    "title": "Discover",
     "empty": "No content yet."
   },
   "Common": {
@@ -201,19 +210,28 @@
   },
   "Match": {
     "feed": {
-      "title": "Matches",
+      "title": "Discover",
       "areaLabel": "Area",
       "levelLabel": "Level",
       "allLevels": "All levels",
       "listLabel": "Match list",
       "emptyTitle": "No matches in this area yet",
-      "changeArea": "Change area",
+      "emptyFilteredTitle": "No matches match these filters",
+      "changeArea": "Show all areas",
+      "clearFilters": "Clear filters",
       "errorTitle": "Could not load matches",
       "welcome": "Welcome, {name}!",
       "welcomeAction": "Profile",
       "create": "Create match",
       "profile": "Open profile",
-      "areaAll": "All"
+      "areaAll": "All",
+      "followingOnly": "Following",
+      "activityTitle": "Around you",
+      "activityEmpty": "No recent activity nearby.",
+      "filtersTitle": "Filters",
+      "openFilters": "Open filters",
+      "openActivity": "Open activity",
+      "composerPlaceholder": "Host a match — venue, time, level…"
     },
     "card": {
       "schedule": "{day} · {start}–{end}",
@@ -237,6 +255,7 @@
       "players": "Players ({joined}/{total})",
       "hostMatches": "{count, plural, one {# match hosted} other {# matches hosted}}",
       "follow": "Follow",
+      "following": "Following",
       "guestTag": "Guest",
       "you": "You",
       "noteLabel": "Host's note",
@@ -244,12 +263,15 @@
       "join": "Join",
       "signInToJoin": "Sign in to join",
       "joined": "You've joined",
+      "waitlist": "Join waitlist",
+      "waitlisted": "You're on the waitlist",
       "verifyToJoin": "Verify your email to join",
       "loadingLabel": "Loading match",
       "errorTitle": "Could not load this match",
       "gateTitle": "Account needed",
       "gateBody": "Create an account to follow hosts and players.",
-      "gateCta": "Sign in or create an account"
+      "gateCta": "Sign in or create an account",
+      "hostProfile": "View host profile"
     },
     "roster": {
       "title": "Players",
@@ -258,6 +280,7 @@
       "mail": "Send email",
       "emptyTitle": "No one has joined yet",
       "share": "Share match",
+      "shareCopied": "Link copied",
       "mailSr": "Send email to {name}",
       "emailNote": "Only you can see guest emails, until {date} (7 days after the match). After that they are hidden.",
       "emailMasked": "Guest emails are hidden because the match ended more than 7 days ago.",
@@ -389,5 +412,117 @@
     "doneTitle": "You're signed in",
     "doneBody": "{count, plural, one {# join} other {# joins}} saved to your account.",
     "doneCta": "View matches"
+  },
+  "Me": {
+    "title": "My matches",
+    "tabs": {
+      "upcoming": "Upcoming",
+      "hosted": "Hosted",
+      "past": "Past"
+    },
+    "emptyUpcoming": "No upcoming matches yet",
+    "emptyHosted": "You have not hosted a match yet",
+    "emptyPast": "No past matches yet",
+    "browse": "Discover matches",
+    "create": "Create a match",
+    "loadingLabel": "Loading your matches"
+  },
+  "CreateMatch": {
+    "title": "Create match",
+    "steps": {
+      "when": "When & where",
+      "details": "Level & spots",
+      "notes": "Notes",
+      "review": "Review"
+    },
+    "venueLabel": "Venue",
+    "venuePlaceholder": "Court or club name",
+    "venueRequired": "Enter a venue",
+    "areaLabel": "Area",
+    "areaRequired": "Choose an area",
+    "dayLabel": "Day",
+    "startLabel": "Start",
+    "endLabel": "End",
+    "levelMinLabel": "Level from",
+    "levelMaxLabel": "Level to",
+    "spotsLabel": "Total spots",
+    "spotsRequired": "Enter total spots",
+    "priceLabel": "Price per person",
+    "pricePlaceholder": "80.000đ",
+    "guestOkLabel": "Guests can join without an account",
+    "noteLabel": "Host note",
+    "notePlaceholder": "Court number, what to bring…",
+    "next": "Continue",
+    "back": "Back",
+    "publish": "Publish match",
+    "publishing": "Publishing",
+    "publishError": "Could not publish. Try again.",
+    "reviewVenue": "Venue",
+    "reviewSchedule": "Schedule",
+    "reviewLevel": "Level",
+    "reviewSpots": "Spots",
+    "reviewPrice": "Price"
+  },
+  "People": {
+    "title": "Community",
+    "searchLabel": "Search players",
+    "searchPlaceholder": "Name",
+    "tabs": {
+      "all": "All",
+      "following": "Following"
+    },
+    "empty": "No players found",
+    "emptyFollowing": "You are not following anyone yet",
+    "loadingLabel": "Loading people",
+    "areaLabel": "Area",
+    "levelLabel": "Level",
+    "areaAll": "All areas",
+    "levelAll": "All levels",
+    "hostedCount": "{count, plural, one {# match hosted} other {# matches hosted}}",
+    "profile": {
+      "back": "Back to community",
+      "recentMatches": "Recent matches",
+      "emptyMatches": "No recent matches",
+      "follow": "Follow",
+      "following": "Following",
+      "loadingLabel": "Loading profile",
+      "errorTitle": "Could not load this profile"
+    }
+  },
+  "Activity": {
+    "hosted": "{name} hosted a match at {venue}",
+    "joined": "{name} joined {venue}",
+    "followed": "You followed {name}",
+    "empty": "No recent activity yet"
+  },
+  "Reputation": {
+    "title": "Reliability",
+    "reliability": {
+      "attended": "{count, plural, one {# attended} other {# attended}}",
+      "absent": "{count, plural, one {# absent} other {# absent}}",
+      "lateCancels": "{count, plural, one {# late cancel} other {# late cancels}}"
+    },
+    "rating": {
+      "insufficient": "Not enough sessions yet",
+      "onTime": "On time {rate}",
+      "courtAsPosted": "As posted {rate}",
+      "fair": "Fair {rate}"
+    },
+    "prompt": {
+      "title": "Rate this host",
+      "body": "How was the session with {host}?",
+      "cta": "Rate host"
+    },
+    "sheet": {
+      "title": "Rate the host",
+      "subtitle": "{host} · {venue}",
+      "onTime": "Started on time",
+      "courtAsPosted": "Court and price matched the post",
+      "fair": "Fair to play with",
+      "submit": "Submit",
+      "saving": "Saving",
+      "skip": "Skip",
+      "error": "Could not save. Try again."
+    }
   }
 }

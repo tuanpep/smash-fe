@@ -42,7 +42,7 @@ export function AuthShell({
     >
       <Paper className={classes.card} radius="md" withBorder={false}>
         <Stack gap="lg" className={classes.inner}>
-          <Stack gap={4}>
+          <Stack gap={4} className={classes["brand-block"]}>
             <Text
               component="p"
               className={classes.brand}

@@ -9,6 +9,8 @@ import { NextIntlClientProvider } from "next-intl";
 import { afterEach, describe, expect, test } from "vitest";
 
 import en from "@/messages/en.json";
+import { ProfileReputation } from "@/modules/reputation/components/profile-reputation";
+import { ReputationClientProvider } from "@/modules/reputation/reputation-client-context";
 import { render } from "@/test-utils/render";
 
 import { createFakeProfileClient, createMeFixture } from "../lib/client";
@@ -40,7 +42,11 @@ function renderProfile(
     ...render(
       <NextIntlClientProvider locale="en" messages={en}>
         <ProfileClientProvider client={client}>
-          <ProfileScreen />
+          <ReputationClientProvider>
+            <ProfileScreen
+              reputation={<ProfileReputation userId="u-profile" />}
+            />
+          </ReputationClientProvider>
         </ProfileClientProvider>
       </NextIntlClientProvider>,
     ),

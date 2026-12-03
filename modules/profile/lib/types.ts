@@ -1,4 +1,4 @@
-import type { LevelId } from "@/modules/ui/theme/smash-tokens";
+import type { LevelId } from "@/lib/theme/smash-tokens";
 
 /** Completeness fields counted as n of 4 (Spec §7.3). */
 export const PROFILE_COMPLETENESS_FIELDS = [

@@ -1,7 +1,7 @@
 import {
   initialsFromDisplayName,
   resolveDisplayName,
-} from "@/modules/auth/lib/display-name";
+} from "@/lib/display-name";
 import {
   pendingActionFromNext,
   resumePendingAction,

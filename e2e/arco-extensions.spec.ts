@@ -2,26 +2,31 @@ import { expect, test } from "@playwright/test";
 
 import messages from "../messages/vi.json";
 
-test("placeholder displays correctly", async ({ page }) => {
+test("match feed displays on home", async ({ page }) => {
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: messages.Home.title }),
+    page.getByRole("heading", { name: messages.Match.feed.title }),
   ).toBeVisible();
-  await expect(page.getByText(messages.Home.empty)).toBeVisible();
+  await expect(page.getByTestId("match-feed")).toBeVisible();
+  await expect(page.getByTestId("match-card-m-q1-tonight")).toBeVisible();
 });
 
-test("placeholder content is in Vietnamese by default", async ({ page }) => {
+test("match feed content is in Vietnamese by default", async ({ page }) => {
   await page.goto("/");
-  const heading = page.getByRole("heading", { name: messages.Home.title });
-  const text = page.getByText(messages.Home.empty);
-  await expect(heading).toBeVisible();
-  await expect(text).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: messages.Match.feed.title }),
+  ).toBeVisible();
+  await expect(
+    page.getByTestId("match-card-m-q1-tonight").getByText("Nhà thi đấu Quận 1"),
+  ).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "vi");
 });
 
-test("placeholder text is visible and styled", async ({ page }) => {
+test("match card venue text is visible and styled", async ({ page }) => {
   await page.goto("/");
-  const text = page.getByText(messages.Home.empty);
-  await expect(text).toBeVisible();
-  await expect(text).toHaveClass(/mantine-Text-root/);
+  const venue = page
+    .getByTestId("match-card-m-q1-tonight")
+    .getByText("Nhà thi đấu Quận 1");
+  await expect(venue).toBeVisible();
+  await expect(venue).toHaveClass(/mantine-Text-root/);
 });

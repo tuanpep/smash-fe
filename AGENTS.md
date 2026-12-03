@@ -88,40 +88,30 @@ See also `docs/factory.md` and `docs/factory/tiers.md`.
 ```
 app/              Next.js App Router (pages, layouts, metadata)
   layout.tsx      Root layout with providers
-  page.tsx        Home page
   providers.tsx   Client-side providers (Mantine, TanStack Query)
-  env.ts          Environment variable validation (T3 Env)
+  (browse)/       Browse shell routes (compose feature screens)
 
 modules/          Feature modules organized by domain
+  <feature>/      components/, lib/, actions.ts when writes exist
   ui/             Shared UI components and theme
     components/   Mantine/Arco component extensions
     theme/        Arco Design theme configuration
 
-lib/              Shared utilities and configurations
+lib/              Feature-agnostic helpers (i18n, query, env, shared pure utils)
+  env.ts          Environment variable validation (T3 Env)
   i18n/           Internationalization setup
-    config.ts     Language configuration
-    request.ts    Server-side translation helper
-    actions.ts    Client-side language switching
   query/          TanStack Query configuration
-    get-query-client.ts  Query client factory
 
-messages/         Translation files
-  en.json         English translations
-  vi.json         Vietnamese translations (default)
-
+messages/         Translation files (vi default, en)
 e2e/              Playwright end-to-end tests
-__tests__/        Unit tests (co-located with code or in this folder)
+__tests__/        Lib-only unit tests (screens stay colocated)
 test-utils/       Shared testing utilities (render helpers)
 
 .cursor/          Cursor-specific configuration
-  skills/         Agent skills and guidelines
+  skills/         project-binding.md (next-app paths and commands)
   hooks.json      Agent hooks (file edit guards, shell command filters)
 
 .github/          GitHub configuration
-  workflows/      CI/CD workflows
-  CODEOWNERS      Code ownership rules
-  pull_request_template.md  PR template
-
 docs/factory/     Factory roles, tiers, and proposed protected-file installs
 ```
 
@@ -182,7 +172,7 @@ The `main` branch is protected. All changes must go through pull requests.
 - Edit `AGENTS.md` (this file requires human approval due to hook protection)
 - Change permission or authentication logic
 - Alter database schemas or migrations
-- Modify environment variable validation (`app/env.ts`)
+- Modify environment variable validation (`lib/env.ts`)
 - Update `.cursor/hooks.json` or hook scripts
 
 ### 🚫 Never
@@ -235,7 +225,7 @@ The `main` branch is protected. All changes must go through pull requests.
 
 ## Environment Variables
 
-Defined in `app/env.ts` using `@t3-oss/env-nextjs`. See `.env.example` for required variables.
+Defined in `lib/env.ts` using `@t3-oss/env-nextjs`. See `.env.example` for required variables.
 
 ## Resources
 
@@ -243,7 +233,8 @@ Defined in `app/env.ts` using `@t3-oss/env-nextjs`. See `.env.example` for requi
 - [Mantine UI](https://mantine.dev/) - Component library
 - [TanStack Query](https://tanstack.com/query) - Data fetching
 - [next-intl](https://next-intl-docs.vercel.app/) - Internationalization
-- `.cursor/skills/app-modules/SKILL.md` - Detailed module guidelines
+- `.cursor/skills/project-binding.md` - Stack paths, commands, and profile (`next-app`)
+- FE DevKit `@fe-kit` / `@fe-next` - Module placement, UI, testing, i18n, and data patterns
 
 ---
 
@@ -256,14 +247,3 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
-
-## Clean UI principles
-
-- Use the existing Mantine components and default styles. Add custom CSS only when a concrete interaction or layout requires it.
-- Keep pages focused on the current task. Do not repeat navigation, project context or actions without a distinct purpose.
-- Prefer clear labels over explanatory paragraphs. Remove hints, subtitles and help text that repeat a heading, button or familiar control.
-- Show help only when a decision is ambiguous or a user needs it to proceed. Place it beside the relevant action, not in a permanent page-wide explanation.
-- Keep necessary validation, recovery instructions, accessibility labels and material limitations. A clean UI must not hide data loss, uncertainty, demo-only behavior or lack of live delivery.
-- State shared limitations once in concise language. Do not repeat disclaimers on every card or expose implementation details as user guidance.
-- Use short empty states with a useful next action. Do not explain obvious alternatives already visible on the page.
-- Review every added sentence: if removing it does not change the user's decision, understanding of an outcome or ability to recover, remove it.
