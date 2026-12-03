@@ -28,7 +28,7 @@ export default async function RootLayout({
   return (
     <html lang={locale} {...mantineHtmlProps}>
       <head>
-        <ColorSchemeScript forceColorScheme="light" />
+        <ColorSchemeScript defaultColorScheme="light" />
       </head>
       <body>
         <NextIntlClientProvider locale={locale} messages={messages}>

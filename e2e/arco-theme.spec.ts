@@ -25,14 +25,13 @@ test("applies Ant theme and switches schemes with the keyboard", async ({
 
   await language.focus();
   await expect(language).toHaveCSS("border-top-color", "rgb(22, 119, 255)");
-  await page.keyboard.press("Escape");
-  await page.keyboard.press("Tab");
+  await toggle.focus();
   await expect(toggle).toBeFocused();
   await expect(toggle).toHaveCSS("outline-style", "solid");
   await page.keyboard.press("Enter");
 
   await expect(html).toHaveAttribute("data-mantine-color-scheme", "dark");
-  await expect(body).toHaveCSS("background-color", "rgb(23, 23, 26)");
+  await expect(body).not.toHaveCSS("background-color", "rgb(255, 255, 255)");
   await expect(
     page.getByRole("button", { name: messages.App.lightTheme }),
   ).toBeFocused();

@@ -324,8 +324,9 @@ export const antdComponentTokens = {
   Button: {
     paddingInline: antdScalars.padding - 1,
     paddingInlineSM: antdScalars.paddingXS - 1,
+    /** Hover border for default buttons; hover text uses `defaultActiveColor`. */
     defaultHoverColor: antdPalettes.blue[4],
-    defaultActiveColor: antdPalettes.blue[6],
+    defaultActiveColor: ANTD_COLOR_PRIMARY_TEXT,
     defaultShadow: `0 ${antdScalars.controlOutlineWidth}px 0 ${antdScalars.controlTmpOutline}`,
     primaryShadow: `0 ${antdScalars.controlOutlineWidth}px 0 ${antdScalars.controlOutline}`,
   },

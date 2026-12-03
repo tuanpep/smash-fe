@@ -12,9 +12,11 @@ body {
 
   &[data-variant="default"]:not([data-loading], [data-disabled], :disabled) {
     box-shadow: var(--antd-button-shadow);
+    color: var(--mantine-color-text);
 
     &:hover {
       border-color: var(--antd-button-hover);
+      color: var(--antd-primary-active);
     }
 
     &:active {
@@ -118,13 +120,13 @@ body {
   &[data-active] {
     border-color: var(--pagination-active-bg);
     background-color: var(--mantine-color-default);
-    color: var(--pagination-active-bg);
+    color: var(--antd-primary-active);
     font-weight: 600;
   }
 
   &[data-active]:hover {
     border-color: var(--antd-button-hover);
-    color: var(--antd-button-hover);
+    color: var(--antd-primary-active);
   }
 
   &:hover:not([data-active]) {

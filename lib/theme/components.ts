@@ -271,7 +271,7 @@ export const themeComponents = createTheme({
     }),
     Anchor: Anchor.extend({
       defaultProps: {
-        c: `blue.${ANTD_PRIMARY_SHADE}`,
+        c: "blue.6",
         underline: "hover",
       },
       styles: (theme, { c }) => semanticTextStyle(c, theme),

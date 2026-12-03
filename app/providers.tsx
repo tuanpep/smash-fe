@@ -16,7 +16,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
     <MantineProvider
       theme={theme}
       cssVariablesResolver={cssVariablesResolver}
-      forceColorScheme="light"
+      defaultColorScheme="light"
     >
       <NextTopLoader
         color={ANTD_COLOR_PRIMARY}
