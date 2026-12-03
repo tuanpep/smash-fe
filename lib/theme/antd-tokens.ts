@@ -5,8 +5,11 @@
  * index 5 stays `#f5222d`.
  */
 
-/** Default `colorPrimary` / `colorLink` / `colorInfo`. */
+/** Default `colorPrimary` / `colorInfo` fills and borders. */
 export const ANTD_COLOR_PRIMARY = "#1677ff";
+
+/** Primary text on white and blue-1 surfaces (WCAG AA). */
+export const ANTD_COLOR_PRIMARY_TEXT = "#0958d9";
 
 /** Default `colorSuccess`. */
 export const ANTD_COLOR_SUCCESS = "#52c41a";
@@ -24,7 +27,7 @@ const textTertiary = "rgba(0, 0, 0, 0.45)";
 
 export const antdScalars = {
   colorPrimary: ANTD_COLOR_PRIMARY,
-  colorLink: ANTD_COLOR_PRIMARY,
+  colorLink: ANTD_COLOR_PRIMARY_TEXT,
   colorText: "rgba(0, 0, 0, 0.88)",
   colorTextSecondary: "rgba(0, 0, 0, 0.65)",
   colorTextTertiary: textTertiary,
@@ -287,16 +290,16 @@ export type AntdPaletteName = keyof typeof antdPalettes;
  * Bright ramps use a darker text step so small type stays readable.
  */
 export const antdPaletteRoles = {
-  blue: { filled: ANTD_PRIMARY_SHADE, text: ANTD_PRIMARY_SHADE },
-  green: { filled: ANTD_PRIMARY_SHADE, text: ANTD_PRIMARY_SHADE },
+  blue: { filled: ANTD_PRIMARY_SHADE, text: 6 },
+  green: { filled: ANTD_PRIMARY_SHADE, text: 6 },
   red: { filled: 4, text: 6 },
   orange: { filled: ANTD_PRIMARY_SHADE, text: 6 },
   cyan: { filled: ANTD_PRIMARY_SHADE, text: 6 },
   yellow: { filled: ANTD_PRIMARY_SHADE, text: 6 },
   lime: { filled: ANTD_PRIMARY_SHADE, text: 6 },
   teal: { filled: ANTD_PRIMARY_SHADE, text: 6 },
-  indigo: { filled: ANTD_PRIMARY_SHADE, text: ANTD_PRIMARY_SHADE },
-  grape: { filled: ANTD_PRIMARY_SHADE, text: ANTD_PRIMARY_SHADE },
+  indigo: { filled: ANTD_PRIMARY_SHADE, text: 6 },
+  grape: { filled: ANTD_PRIMARY_SHADE, text: 6 },
   violet: { filled: ANTD_PRIMARY_SHADE, text: 6 },
   pink: { filled: ANTD_PRIMARY_SHADE, text: 6 },
   gray: { filled: ANTD_PRIMARY_SHADE, text: 6 },
@@ -344,7 +347,7 @@ export const antdComponentTokens = {
   Tabs: {
     itemColor: antdScalars.colorText,
     itemHoverColor: antdPalettes.blue[4],
-    itemSelectedColor: antdScalars.colorPrimary,
+    itemSelectedColor: ANTD_COLOR_PRIMARY_TEXT,
     /** Ant fixes this at 32. It is not `margin`. */
     horizontalItemGutter: 32,
     horizontalItemPadding: `${antdScalars.paddingSM}px 0`,

@@ -2,13 +2,16 @@ import { expect, test } from "@playwright/test";
 
 import en from "../messages/en.json";
 import vi from "../messages/vi.json";
+import { openAppSettings } from "./helpers/settings";
 
 test("displays the match feed", async ({ page }) => {
   await page.goto("/");
   await expect(
     page.getByRole("heading", { name: vi.Match.feed.title }),
   ).toBeVisible();
-  await expect(page.getByText("Nhà thi đấu Quận 1")).toBeVisible();
+  await expect(
+    page.getByTestId("match-card-m-q1-tonight").getByText("Nhà thi đấu Quận 1"),
+  ).toBeVisible();
   await page.keyboard.press("Tab");
   await expect(
     page.getByRole("link", { name: vi.App.skipToContent }),
@@ -19,6 +22,7 @@ test("displays the match feed", async ({ page }) => {
 
 test("switches to English", async ({ page }) => {
   await page.goto("/");
+  await openAppSettings(page);
   await page.getByRole("combobox", { name: vi.App.language }).click();
   await page
     .getByRole("listbox", { name: vi.App.language })

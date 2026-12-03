@@ -10,7 +10,7 @@ import {
   Tree,
 } from "@mantine/core";
 
-import { antdScalars } from "./antd-tokens";
+import { ANTD_COLOR_PRIMARY_TEXT, antdScalars } from "./antd-tokens";
 
 export const navigationComponents = {
   Burger: Burger.extend({
@@ -56,12 +56,12 @@ export const navigationComponents = {
         minHeight: antdScalars.controlHeightLG,
         borderRadius: antdScalars.borderRadiusLG,
         backgroundColor: active ? antdScalars.controlItemBgActive : undefined,
-        color: active ? antdScalars.colorPrimary : antdScalars.colorText,
+        color: active ? ANTD_COLOR_PRIMARY_TEXT : antdScalars.colorText,
       },
       label: {
         fontSize: antdScalars.fontSize,
         fontWeight: 400,
-        color: active ? antdScalars.colorPrimary : undefined,
+        color: active ? ANTD_COLOR_PRIMARY_TEXT : undefined,
       },
     }),
   }),

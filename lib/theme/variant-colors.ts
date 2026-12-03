@@ -109,7 +109,7 @@ export const antdVariantColorResolver: VariantColorsResolver = (input) => {
     return {
       background: "transparent",
       hover: surface,
-      color: filled,
+      color: text,
       border: `${rem(1)} solid ${filled}`,
     };
   }

@@ -4,6 +4,7 @@ import { expect, test } from "vitest";
 import {
   ANTD_COLOR_ERROR,
   ANTD_COLOR_PRIMARY,
+  ANTD_COLOR_PRIMARY_TEXT,
   ANTD_COLOR_SUCCESS,
   ANTD_PRIMARY_SHADE,
   antdPalettes,
@@ -120,7 +121,9 @@ test("resolves light text, borders, and 32px controls", () => {
   expect(variables.variables["--antd-control-height-lg"]).toBe("40px");
   expect(variables.light["--mantine-color-body"]).toBe("#ffffff");
   expect(variables.light["--mantine-color-text"]).toBe("rgba(0, 0, 0, 0.88)");
-  expect(variables.light["--mantine-color-anchor"]).toBe(ANTD_COLOR_PRIMARY);
+  expect(variables.light["--mantine-color-anchor"]).toBe(
+    ANTD_COLOR_PRIMARY_TEXT,
+  );
   expect(variables.light["--mantine-color-default-border"]).toBe("#d9d9d9");
   expect(variables.light["--mantine-color-error"]).toBe("#cb272d");
   expect(variables.light["--mantine-color-success"]).toBe("#008026");
@@ -141,7 +144,7 @@ test("resolves light text, borders, and 32px controls", () => {
     ANTD_COLOR_PRIMARY,
   );
   expect(variables.variables["--antd-tab-selected-color"]).toBe(
-    ANTD_COLOR_PRIMARY,
+    ANTD_COLOR_PRIMARY_TEXT,
   );
 });
 
@@ -182,5 +185,5 @@ test("resolves Ant filled and light variant colors", () => {
   expect(error.hover).toBe(antdPalettes.red[3]);
   expect(info.background).toBe(antdPalettes.blue[0]);
   expect(info.hover).toBe(antdPalettes.blue[1]);
-  expect(info.color).toBe(ANTD_COLOR_PRIMARY);
+  expect(info.color).toBe(ANTD_COLOR_PRIMARY_TEXT);
 });

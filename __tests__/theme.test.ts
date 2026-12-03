@@ -2,7 +2,13 @@ import { DEFAULT_THEME, mergeMantineTheme } from "@mantine/core";
 import { expect, test } from "vitest";
 
 import { levelBadge, levelOrder, semanticText } from "@/lib/theme/smash-tokens";
-import { ANTD_PRIMARY_SHADE, antdScalars } from "@/lib/theme/antd-tokens";
+import {
+  ANTD_COLOR_PRIMARY_TEXT,
+  ANTD_PRIMARY_SHADE,
+  antdPaletteRoles,
+  antdScalars,
+  paletteTextColor,
+} from "@/lib/theme/antd-tokens";
 import { cssVariablesResolver, theme } from "@/theme";
 
 test("levelBadge tokens match design spec", () => {
@@ -50,6 +56,12 @@ test("semanticText tokens match design spec", () => {
     warning: "#a64500",
     dimmed: "#6b7785",
   });
+});
+
+test("primary text color meets light-surface contrast", () => {
+  expect(antdPaletteRoles.blue.text).toBe(6);
+  expect(paletteTextColor("blue")).toBe(ANTD_COLOR_PRIMARY_TEXT);
+  expect(antdScalars.colorLink).toBe(ANTD_COLOR_PRIMARY_TEXT);
 });
 
 test("theme merges Ant Design skin with Smash product tokens", () => {
