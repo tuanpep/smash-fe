@@ -9,7 +9,7 @@ import { CodeInput } from "@/modules/ui/components/inputs/code-input";
 
 import { resumeAfterSignIn, type AuthSession } from "../client";
 import { useAuthClient } from "../auth-client-context";
-import { formatRetryTime } from "../lib/format-retry-time";
+import { formatRetryTime } from "@/lib/format-retry-time";
 import { sanitizeNextPath } from "../lib/next-path";
 
 import { AuthShell } from "./auth-shell";

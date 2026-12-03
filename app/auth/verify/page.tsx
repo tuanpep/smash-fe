@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { VerifyEmailScreen } from "@/modules/auth/components/verify-email-screen";
-import { validateEmail } from "@/modules/auth/lib/email";
+import { validateEmail } from "@/lib/email";
 import { sanitizeNextPath } from "@/modules/auth/lib/next-path";
 
 export async function generateMetadata(): Promise<Metadata> {

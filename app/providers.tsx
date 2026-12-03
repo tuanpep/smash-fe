@@ -3,31 +3,33 @@
 import { MantineProvider } from "@mantine/core";
 import { QueryClientProvider } from "@tanstack/react-query";
 import NextTopLoader from "nextjs-toploader";
+import { NuqsAdapter } from "nuqs/adapters/next/app";
 import type { ReactNode } from "react";
 
 import { getQueryClient } from "@/lib/query/get-query-client";
-import {
-  arcoTheme,
-  smashCssVariablesResolver,
-} from "@/modules/ui/theme/arco-theme";
+import { ANTD_COLOR_PRIMARY, cssVariablesResolver, theme } from "@/theme";
 
 export function AppProviders({ children }: { children: ReactNode }) {
   const queryClient = getQueryClient();
 
   return (
     <MantineProvider
-      theme={arcoTheme}
-      cssVariablesResolver={smashCssVariablesResolver}
-      defaultColorScheme="light"
+      theme={theme}
+      cssVariablesResolver={cssVariablesResolver}
+      forceColorScheme="light"
     >
       <NextTopLoader
-        color="var(--mantine-primary-color-filled)"
+        color={ANTD_COLOR_PRIMARY}
         height={2}
         shadow={false}
         showSpinner={false}
         showForHashAnchor={false}
       />
-      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+      <NuqsAdapter>
+        <QueryClientProvider client={queryClient}>
+          {children}
+        </QueryClientProvider>
+      </NuqsAdapter>
     </MantineProvider>
   );
 }

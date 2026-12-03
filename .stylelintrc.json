@@ -10,5 +10,13 @@
         "ignorePseudoClasses": ["global"]
       }
     ]
-  }
+  },
+  "overrides": [
+    {
+      "files": ["antd.css"],
+      "rules": {
+        "selector-class-pattern": null
+      }
+    }
+  ]
 }

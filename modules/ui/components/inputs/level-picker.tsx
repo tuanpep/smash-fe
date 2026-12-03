@@ -1,7 +1,7 @@
 "use client";
 
 import { Radio, useMantineTheme } from "@mantine/core";
-import type { LevelId } from "../../theme/smash-tokens";
+import type { LevelId } from "@/lib/theme/smash-tokens";
 
 export interface LevelPickerProps {
   value: LevelId | null;

@@ -10,7 +10,7 @@ import { LevelPicker } from "@/modules/ui/components/inputs/level-picker";
 import { CodeInput } from "@/modules/ui/components/inputs/code-input";
 import { HumanCheck } from "@/modules/ui/components/inputs/human-check";
 import { ProfileCompletenessCard } from "@/modules/ui/components/display/profile-completeness-card";
-import type { LevelId } from "@/modules/ui/theme/smash-tokens";
+import type { LevelId } from "@/lib/theme/smash-tokens";
 import type { HumanCheckState } from "@/modules/ui/components/inputs/human-check";
 import classes from "./page.module.css";
 

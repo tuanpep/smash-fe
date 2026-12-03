@@ -1,4 +1,5 @@
 import "@mantine/core/styles.layer.css";
+import "@/antd.css";
 
 import { ColorSchemeScript, mantineHtmlProps } from "@mantine/core";
 import type { Metadata } from "next";
@@ -27,7 +28,7 @@ export default async function RootLayout({
   return (
     <html lang={locale} {...mantineHtmlProps}>
       <head>
-        <ColorSchemeScript defaultColorScheme="light" />
+        <ColorSchemeScript forceColorScheme="light" />
       </head>
       <body>
         <NextIntlClientProvider locale={locale} messages={messages}>

@@ -1,0 +1,9 @@
+.root {
+  width: 100%;
+  padding-inline: var(--mantine-spacing-md);
+  padding-block: var(--mantine-spacing-md);
+}
+
+.flush {
+  padding: 0;
+}

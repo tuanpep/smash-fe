@@ -1,6 +1,10 @@
-import type { LevelId } from "@/modules/ui/theme/smash-tokens";
+import type { LevelId } from "@/lib/theme/smash-tokens";
 
-import { hasLevelRange, isLevelInRange, resolveLevelRange } from "./levels";
+import {
+  hasLevelRange,
+  isLevelInRange,
+  resolveLevelRange,
+} from "@/lib/theme/level-range";
 import { isSkipped, type SkipMemoryEntry } from "./skip-memory";
 
 export type PromptAction = "join_match" | "create_match";

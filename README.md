@@ -64,10 +64,4 @@ __tests__/        - Unit tests
 
 ## Development Guidelines
 
-See `.cursor/skills/app-modules/SKILL.md` for detailed guidelines on:
-
-- Module structure and placement
-- Component organization
-- Testing practices
-- i18n usage
-- Data fetching patterns
+See `.cursor/skills/project-binding.md` for stack paths and commands. Use the **fe-devkit** plugin (`@fe-kit`, `@fe-next`) for module placement, UI, testing, i18n, and data patterns.

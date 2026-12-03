@@ -1,6 +1,4 @@
 .close-button {
-  @media (width <= 48rem) {
-    min-height: var(--smash-touch-target) !important;
-    min-width: var(--smash-touch-target) !important;
-  }
+  min-height: var(--smash-touch-target);
+  min-width: var(--smash-touch-target);
 }

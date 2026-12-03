@@ -63,8 +63,8 @@ test("dismiss button meets touch target size", () => {
   );
   const button = screen.getByRole("button");
   const style = button.getAttribute("style");
-  expect(style).toContain("min-height: 44px");
-  expect(style).toContain("min-width: 44px");
+  expect(style).toContain("min-height: var(--smash-touch-target)");
+  expect(style).toContain("min-width: var(--smash-touch-target)");
 });
 
 test("progressbar has correct accessibility attributes on the role node", () => {

@@ -6,7 +6,7 @@ import { useState } from "react";
 
 import { LevelPicker } from "@/modules/ui/components/inputs/level-picker";
 import { BottomSheet } from "@/modules/ui/components/overlays/bottom-sheet";
-import { levelOrder, type LevelId } from "@/modules/ui/theme/smash-tokens";
+import { levelOrder, type LevelId } from "@/lib/theme/smash-tokens";
 
 export type LevelSheetProps = {
   opened: boolean;

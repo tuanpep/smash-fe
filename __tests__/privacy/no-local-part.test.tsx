@@ -5,18 +5,16 @@ import { afterEach, describe, expect, test } from "vitest";
 import {
   initialsFromDisplayName,
   resolveDisplayName,
-} from "@/modules/auth/lib/display-name";
-import {
-  MatchCardHost,
-  RosterRow,
-} from "@/modules/profile/components/user-identity";
+} from "@/lib/display-name";
+import en from "@/messages/en.json";
+import { MatchCardHost } from "@/modules/matches/components/match-card-host";
+import { RosterRow } from "@/modules/matches/components/roster-row";
 import { ProfileScreen } from "@/modules/profile/components/profile-screen";
 import {
   createFakeProfileClient,
   createMeFixture,
 } from "@/modules/profile/lib/client";
 import { ProfileClientProvider } from "@/modules/profile/profile-client-context";
-import en from "@/messages/en.json";
 import { render } from "@/test-utils/render";
 
 const LEAK_EMAIL = "zq7wkx.mnop@example.com";

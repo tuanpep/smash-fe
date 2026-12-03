@@ -6,8 +6,8 @@ import { useTranslations } from "next-intl";
 import { useRef, useState, type FormEvent } from "react";
 
 import { useAuthClient } from "../auth-client-context";
-import { normalizeEmail, validateEmail } from "../lib/email";
-import { formatRetryTime } from "../lib/format-retry-time";
+import { normalizeEmail, validateEmail } from "@/lib/email";
+import { formatRetryTime } from "@/lib/format-retry-time";
 import { sanitizeNextPath } from "../lib/next-path";
 
 import { AuthShell } from "./auth-shell";

@@ -10,6 +10,8 @@ import {
 } from "@mantine/core";
 import type { ReactNode } from "react";
 
+import classes from "./profile-completeness-card.module.css";
+
 export interface ProfileCompletenessCardProps {
   value: number;
   title: string;
@@ -58,7 +60,11 @@ export function ProfileCompletenessCard({
           pos="absolute"
           top={8}
           right={8}
-          style={{ minHeight: 44, minWidth: 44 }}
+          className={classes["close-button"]}
+          style={{
+            minHeight: "var(--smash-touch-target)",
+            minWidth: "var(--smash-touch-target)",
+          }}
         />
       )}
     </Paper>

@@ -3,8 +3,9 @@
 import {
   Badge,
   Button,
-  Container,
+  Divider,
   Group,
+  Paper,
   Select,
   Stack,
   Text,
@@ -14,14 +15,15 @@ import {
 } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 
+import { AREA_OPTIONS, areaLabel } from "@/lib/areas";
+import type { LevelId } from "@/lib/theme/smash-tokens";
 import { LevelBadge } from "@/modules/ui/components/display/level-badge";
 import { LevelPicker } from "@/modules/ui/components/inputs/level-picker";
+import { BrowsePage } from "@/modules/ui/components/layout/browse-page";
 import { BottomSheet } from "@/modules/ui/components/overlays/bottom-sheet";
-import type { LevelId } from "@/modules/ui/theme/smash-tokens";
 
-import { AREA_OPTIONS, areaLabel } from "../lib/areas";
 import {
   createLocalCompletenessDismissStore,
   isCompletenessCardHidden,
@@ -46,10 +48,16 @@ function getDismissStore(): CompletenessDismissStore {
   return dismissStore;
 }
 
-export function ProfileScreen() {
+export function ProfileScreen({
+  reputation,
+}: {
+  reputation?: ReactNode;
+} = {}) {
   const t = useTranslations("Profile");
   const tLevel = useTranslations("Level");
   const tCommon = useTranslations("Common");
+  const tConnect = useTranslations("Connect");
+  const tUpgrade = useTranslations("Upgrade");
   const locale = useLocale();
   const theme = useMantineTheme();
   const client = useProfileClient();
@@ -164,9 +172,9 @@ export function ProfileScreen() {
 
   if (isLoading || !me) {
     return (
-      <Container size="sm" py="md">
+      <BrowsePage>
         <Text data-testid="profile-loading">{t("loadingLabel")}</Text>
-      </Container>
+      </BrowsePage>
     );
   }
 
@@ -175,18 +183,18 @@ export function ProfileScreen() {
   const area = areaLabel(profile.area_code, locale);
 
   return (
-    <Container size="sm" py="md" data-testid="profile-page">
-      <Stack gap="lg">
-        <Title order={1}>{t("title")}</Title>
+    <BrowsePage data-testid="profile-page">
+      <Title order={1}>{t("title")}</Title>
 
-        {!cardIsHidden && (
-          <ProfileCompletenessPanel
-            completeness={profileCompleteness}
-            onDismiss={handleDismissCard}
-            onChipClick={openEditor}
-          />
-        )}
+      {!cardIsHidden && (
+        <ProfileCompletenessPanel
+          completeness={profileCompleteness}
+          onDismiss={handleDismissCard}
+          onChipClick={openEditor}
+        />
+      )}
 
+      <Paper withBorder radius="md" p="md">
         <Stack gap="md" data-testid="profile-fields">
           <AvatarField
             displayName={profile.display_name_effective}
@@ -228,6 +236,7 @@ export function ProfileScreen() {
               </Text>
             )}
           </Stack>
+          <Divider />
 
           <Stack gap={4}>
             <Group justify="space-between" align="center">
@@ -254,6 +263,7 @@ export function ProfileScreen() {
               </Text>
             )}
           </Stack>
+          <Divider />
 
           <Stack gap={4}>
             <Group justify="space-between" align="center">
@@ -275,8 +285,49 @@ export function ProfileScreen() {
               {area ?? t("notSet")}
             </Text>
           </Stack>
+          <Divider />
+          <Stack gap={4}>
+            <Text fw={500}>{tConnect("profileRow")}</Text>
+            <Text size="sm" c="dimmed">
+              {tConnect("body")}
+            </Text>
+            <Button
+              component="a"
+              href="/auth"
+              variant="default"
+              data-testid="profile-connect"
+            >
+              {tConnect("title")}
+            </Button>
+          </Stack>
+          <Divider />
+          <Stack gap={4}>
+            <Text fw={500}>{tUpgrade("title")}</Text>
+            <Text size="sm" c="dimmed">
+              {tUpgrade("intro", { count: 1 })}
+            </Text>
+            <Button
+              component="a"
+              href="/auth"
+              variant="light"
+              data-testid="profile-upgrade"
+            >
+              {tUpgrade("create")}
+            </Button>
+          </Stack>
+          <Divider />
+          <Button
+            component="a"
+            href="/auth"
+            variant="subtle"
+            data-testid="profile-sign-out"
+          >
+            {t("signOut")}
+          </Button>
         </Stack>
-      </Stack>
+      </Paper>
+
+      {reputation}
 
       <BottomSheet
         opened={editor === "display_name"}
@@ -309,7 +360,7 @@ export function ProfileScreen() {
             style={{
               minHeight: 48,
               // Text-1 on fill-2 meets AA even with axe antialias sampling in sheets.
-              color: "var(--arco-text-1)",
+              color: "var(--mantine-color-text)",
             }}
           >
             {saving ? t("saving") : t("save")}
@@ -338,7 +389,7 @@ export function ProfileScreen() {
             <Button
               variant="default"
               onClick={() => setEditor(null)}
-              style={{ minHeight: 48, color: "var(--arco-text-1)" }}
+              style={{ minHeight: 48, color: "var(--mantine-color-text)" }}
             >
               {tCommon("cancel")}
             </Button>
@@ -347,7 +398,7 @@ export function ProfileScreen() {
               onClick={() => void saveLevel()}
               loading={saving}
               data-testid="profile-level-save"
-              style={{ minHeight: 48, color: "var(--arco-text-1)" }}
+              style={{ minHeight: 48, color: "var(--mantine-color-text)" }}
             >
               {saving ? t("saving") : t("save")}
             </Button>
@@ -389,13 +440,13 @@ export function ProfileScreen() {
             data-testid="profile-area-save"
             style={{
               minHeight: 48,
-              color: "var(--arco-text-1)",
+              color: "var(--mantine-color-text)",
             }}
           >
             {saving ? t("saving") : t("save")}
           </Button>
         </Stack>
       </BottomSheet>
-    </Container>
+    </BrowsePage>
   );
 }

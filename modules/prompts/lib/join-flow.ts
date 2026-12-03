@@ -1,4 +1,4 @@
-import type { LevelId } from "@/modules/ui/theme/smash-tokens";
+import type { LevelId } from "@/lib/theme/smash-tokens";
 
 import type { JoinMatchResult, PromptMatch, PromptsClient } from "../client";
 
