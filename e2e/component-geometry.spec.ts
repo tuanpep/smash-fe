@@ -74,5 +74,8 @@ test("header controls maintain consistent height", async ({ page }) => {
 
   expect(languageBox).toBeTruthy();
   expect(toggleBox).toBeTruthy();
-  expect(Math.abs(languageBox!.y - toggleBox!.y)).toBeLessThan(5);
+  // Select (xs/24px) and ActionIcon differ in height; assert centers align.
+  const languageCenterY = languageBox!.y + languageBox!.height / 2;
+  const toggleCenterY = toggleBox!.y + toggleBox!.height / 2;
+  expect(Math.abs(languageCenterY - toggleCenterY)).toBeLessThan(5);
 });
