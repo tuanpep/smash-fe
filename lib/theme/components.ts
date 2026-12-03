@@ -35,7 +35,6 @@ import {
 } from "@mantine/core";
 
 import {
-  ANTD_PRIMARY_SHADE,
   antdComponentTokens,
   antdScalars,
   isAntdPaletteName,
